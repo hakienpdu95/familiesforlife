@@ -3,6 +3,7 @@
 namespace Modules\Event\Features\EventModeration\Http;
 
 use App\Http\Controllers\Controller;
+use App\Models\Province;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,13 @@ use Modules\Event\Features\EventModeration\Actions\UpdateEventAction;
 use Modules\Event\Features\EventModeration\Data\EventData;
 use Modules\Event\Models\Event;
 use Modules\Heritage\Models\HeritageSite;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Actions\BuildEventPrefillFromActivityAction;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\BuildCampaignEventCoverageHandler;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\BuildCampaignEventCoverageQuery;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\ListActivityPickerHandler;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\ListActivityPickerQuery;
+use Modules\ProvinceShowcase\Models\CampaignActivity;
+use Modules\ProvinceShowcase\Models\ProvinceCampaign;
 
 /**
  * spec/Event_Management_Technical_Specification.md §13 — Phase 1 + Phase 2a (create/update,
@@ -32,22 +40,33 @@ use Modules\Heritage\Models\HeritageSite;
 class EventAdminController extends Controller
 {
     /** Dữ liệu bảng lấy qua EventApiController (Tabulator, remote pagination/sort/filter). */
-    public function index(): View
+    public function index(Request $request, ListEventCategoriesForAdminHandler $categoryHandler, BuildCampaignEventCoverageHandler $coverageHandler): View
     {
         $this->authorize('viewAny', Event::class);
 
-        return view('event::admin.events.index');
+        $statusCounts = Event::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $linkedCount = Event::query()->whereNotNull('campaign_activity_id')->count();
+        $runningCount = Event::query()->where('status', 'published')->whereDate('start_date', '<=', now())->whereDate('end_date', '>=', now())->count();
+        $coverage = $coverageHandler->handle(new BuildCampaignEventCoverageQuery($request->integer('cov') ?: null));
+        $categories = $categoryHandler->handle(new ListEventCategoriesForAdminQuery);
+        $campaignOptions = ProvinceCampaign::query()->orderByDesc('is_spotlight')->orderByDesc('year')->get(['id', 'year', 'name_vi']);
+        $provinces = Province::query()->orderBy('name')->get(['province_code', 'name']);
+
+        return view('event::admin.events.index', compact('statusCounts', 'linkedCount', 'runningCount', 'coverage', 'categories', 'campaignOptions', 'provinces'));
     }
 
-    public function create(ListEventCategoriesForAdminHandler $handler): View
+    public function create(Request $request, ListEventCategoriesForAdminHandler $handler, ListActivityPickerHandler $activityHandler, BuildEventPrefillFromActivityAction $prefillAction): View
     {
         $this->authorize('create', Event::class);
 
         $categories = $handler->handle(new ListEventCategoriesForAdminQuery);
         // spec/Heritage_Technical_Specification.md §8.1 — nguồn dữ liệu picker "Di tích liên quan".
         $heritageSites = HeritageSite::published()->orderBy('name')->get(['id', 'name', 'province_name']);
+        $activityOptions = $activityHandler->handle(new ListActivityPickerQuery);
+        $activity = $request->integer('activity') ? CampaignActivity::find($request->integer('activity')) : null;
+        $prefill = $activity ? $prefillAction->handle($activity) : [];
 
-        return view('event::admin.events.create', compact('categories', 'heritageSites'));
+        return view('event::admin.events.create', compact('categories', 'heritageSites', 'activityOptions', 'prefill'));
     }
 
     public function store(Request $request, StoreEventPosterAction $storePoster, CreateEventAction $action): RedirectResponse
@@ -65,14 +84,15 @@ class EventAdminController extends Controller
             ->with('success', __('Sự kiện ":title" đã được tạo, đang chờ duyệt.', ['title' => $event->title]));
     }
 
-    public function edit(Event $event, ListEventCategoriesForAdminHandler $handler): View
+    public function edit(Event $event, ListEventCategoriesForAdminHandler $handler, ListActivityPickerHandler $activityHandler): View
     {
         $this->authorize('update', $event);
 
         $categories = $handler->handle(new ListEventCategoriesForAdminQuery);
         $heritageSites = HeritageSite::published()->orderBy('name')->get(['id', 'name', 'province_name']);
+        $activityOptions = $activityHandler->handle(new ListActivityPickerQuery);
 
-        return view('event::admin.events.edit', compact('event', 'categories', 'heritageSites'));
+        return view('event::admin.events.edit', compact('event', 'categories', 'heritageSites', 'activityOptions'));
     }
 
     public function update(Request $request, Event $event, StoreEventPosterAction $storePoster, UpdateEventAction $action): RedirectResponse
@@ -187,6 +207,7 @@ class EventAdminController extends Controller
             'is_featured' => ['boolean'],
             // spec/Heritage_Technical_Specification.md §8.1 — tuỳ chọn.
             'heritage_site_id' => ['nullable', 'integer', 'exists:heritage_sites,id'],
+            'campaign_activity_id' => ['nullable', 'integer', 'exists:campaign_activities,id'],
         ]);
     }
 }

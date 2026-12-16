@@ -204,6 +204,26 @@
 
                     <div class="form-control">
                         <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">{{ __('Thuộc hoạt động chiến dịch') }}</span>
+                            <span class="label-text-alt text-xs text-base-content/40">{{ __('Không bắt buộc') }}</span>
+                        </label>
+                        <select id="ts-campaign-activity" name="campaign_activity_id"
+                                class="select select-bordered select-sm w-full ts-init @error('campaign_activity_id') select-error @enderror"
+                                data-ts-placeholder="{{ __('— Không thuộc chiến dịch —') }}">
+                            <option value=""></option>
+                            @foreach($activityOptions as $campaignLabel => $items)
+                            <optgroup label="{{ $campaignLabel }}">
+                                @foreach($items as $item)
+                                <option value="{{ $item->id }}" {{ (string) old('campaign_activity_id', $event->campaign_activity_id) === (string) $item->id ? 'selected' : '' }}>{{ $item->label }}</option>
+                                @endforeach
+                            </optgroup>
+                            @endforeach
+                        </select>
+                        @error('campaign_activity_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label py-0 pb-1.5">
                             <span class="label-text font-medium">{{ __('Website / Vé') }} <span class="text-error">*</span></span>
                             <span class="label-text-alt text-xs text-base-content/40">{{ __('Link mua vé/đăng ký, hoặc website chính thức') }}</span>
                         </label>

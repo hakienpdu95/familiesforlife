@@ -78,6 +78,9 @@ php artisan db:seed
 
 php artisan module:make Auth
 
+php artisan optimize:clear
+sudo systemctl restart php8.5-fpm
+
 To start Reverb in dev:
 php artisan reverb:start
 Then rebuild assets: npm run build or npm run dev.

@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Modules\Event\Enums\EventLocationType;
 use Modules\Event\Enums\EventPriceType;
 use Modules\Event\Enums\EventStatus;
+use Modules\ProvinceShowcase\Models\CampaignActivity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -46,6 +47,7 @@ class Event extends Model
         'uuid',
         'category_id',
         'heritage_site_id',
+        'campaign_activity_id',
         'title',
         'short_title',
         'slug',
@@ -127,6 +129,11 @@ class Event extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(EventCategory::class, 'category_id');
+    }
+
+    public function campaignActivity(): BelongsTo
+    {
+        return $this->belongsTo(CampaignActivity::class, 'campaign_activity_id');
     }
 
     public function province(): BelongsTo

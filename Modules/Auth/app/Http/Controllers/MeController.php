@@ -15,13 +15,13 @@ class MeController
 
         $data = [
             'user' => [
-                'id'           => $user->id,
-                'name'         => $user->name,
-                'email'        => $user->email,
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
                 'account_type' => $user->account_type?->value,
-                'trust_level'  => $user->trust_level,
+                'trust_level' => $user->trust_level,
             ],
-            'roles'        => $user->getRoleNames(),
+            'roles' => $user->getRoleNames(),
         ];
 
         if ($user->hasRole('System_Admin')) {

@@ -24,7 +24,7 @@ class ProvincePublicController extends Controller
             ->get()
             ->map(fn (Province $province) => [
                 'province' => $province,
-                'config'   => $this->showcaseConfigFor($province->slug),
+                'config' => $this->showcaseConfigFor($province->slug),
             ]);
 
         return view('provinceshowcase::public.index', compact('provinces'));

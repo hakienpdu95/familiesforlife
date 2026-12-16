@@ -53,6 +53,8 @@ class EventData extends Data
         // spec/Heritage_Technical_Specification.md §8.1 — di tích liên quan, tuỳ chọn.
         public readonly ?int $heritage_site_id,
 
+        public readonly ?int $campaign_activity_id,
+
         #[Required, Max(500)]
         public readonly string $website_url,
 

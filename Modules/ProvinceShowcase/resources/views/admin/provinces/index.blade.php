@@ -22,8 +22,20 @@
             <h1 class="text-2xl font-bold text-base-content">{{ __('Tỉnh thành') }}</h1>
             <p class="text-sm text-base-content/50 mt-0.5">{{ __('Danh sách tỉnh/thành phố') }}</p>
         </div>
-        <span class="badge badge-warning badge-outline gap-1">{{ __('★ Nổi bật: :featured_count/:featured_max', ['featured_count' => $featuredCount, 'featured_max' => $featuredMax]) }}</span>
+        <div class="flex flex-wrap items-center gap-2">
+            @if($spotlight)
+            <a href="{{ route('backend.provinces.campaign.edit', ['province' => $spotlight->province_id, 'campaign' => $spotlight->id]) }}"
+               class="badge badge-success badge-outline gap-1 hover:badge-success">
+                {{ __('◉ Tâm điểm đăng nhập: :name', ['name' => $spotlight->name_vi]) }}
+            </a>
+            @else
+            <span class="badge badge-ghost gap-1">{{ __('Chưa chỉ định tâm điểm đăng nhập') }}</span>
+            @endif
+            <span class="badge badge-warning badge-outline gap-1">{{ __('★ Nổi bật: :featured_count/:featured_max', ['featured_count' => $featuredCount, 'featured_max' => $featuredMax]) }}</span>
+        </div>
     </div>
+
+    @include('provinceshowcase::admin.provinces.partials.activity-radar')
 
     <div class="section-page">
         <div class="card bg-base-100 mb-4">
@@ -144,6 +156,7 @@
     @vite([
         'resources/js/modules/tabulator.js',
         'resources/js/modules/tom-select.js',
+        'resources/js/modules/flatpickr.js',
         'Modules/ProvinceShowcase/resources/assets/js/province-showcase.js',
     ], 'build/backend')
 @endpush

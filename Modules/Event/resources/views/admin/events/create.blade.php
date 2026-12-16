@@ -30,9 +30,22 @@
 </div>
 @endif
 
+@if(! empty($prefill['_summary']))
+<div class="alert alert-info alert-soft mb-4 items-start text-sm">
+    <svg class="mt-0.5 size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <div class="min-w-0">
+        <p class="font-semibold">{{ __('Tạo từ hoạt động hưởng ứng: :title', ['title' => $prefill['_summary']['title']]) }}</p>
+        <p class="mt-0.5 text-xs opacity-80">{{ collect([$prefill['_summary']['campaign'], $prefill['_summary']['organizer'], $prefill['_summary']['time'], $prefill['_summary']['venue']])->filter()->implode(' · ') }}</p>
+        @unless($prefill['_summary']['exact'])
+        <p class="mt-1 text-xs">{{ __('Hoạt động chưa có ngày cụ thể, cần nhập ngày diễn ra chính thức trước khi gửi duyệt.') }}</p>
+        @endunless
+    </div>
+</div>
+@endif
+
 <form method="POST" action="{{ route('backend.event.store') }}" enctype="multipart/form-data"
       novalidate data-event-form
-      x-data="{ locationType: '{{ old('location_type', 'physical') }}', priceType: '{{ old('price_type', 'free') }}' }">
+      x-data="{ locationType: '{{ old('location_type', $prefill['location_type'] ?? 'physical') }}', priceType: '{{ old('price_type', 'free') }}' }">
     @csrf
 
     <div class="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6 items-start">
@@ -59,19 +72,19 @@
 
                     <div class="form-control">
                         <label class="label py-0 pb-1.5"><span class="label-text font-medium">{{ __('Tiêu đề') }} <span class="text-error">*</span></span></label>
-                        <input type="text" name="title" value="{{ old('title') }}"
+                        <input type="text" name="title" value="{{ old('title', $prefill['title'] ?? null) }}"
                                data-req="{{ __('Vui lòng nhập tiêu đề') }}" data-val-maxlength="150"
                                class="input input-bordered input-sm w-full @error('title') input-error @enderror"
                                placeholder="{{ __('VD: Hội chợ Giáng Sinh Gia Đình 2026') }}" maxlength="150" autofocus>
                         @error('title')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
-                    <div class="form-control" x-data="{ len: {{ strlen(old('short_title', '')) }} }">
+                    <div class="form-control" x-data="{ len: {{ mb_strlen(old('short_title', $prefill['short_title'] ?? '')) }} }">
                         <label class="label py-0 pb-1.5">
                             <span class="label-text font-medium">{{ __('Tiêu đề rút gọn') }} <span class="text-error">*</span></span>
                             <span class="label-text-alt text-xs" :class="len > 55 ? 'text-error' : 'text-base-content/40'" x-text="len + (' ' + @js(__('/ 55 ký tự')))"></span>
                         </label>
-                        <input type="text" name="short_title" value="{{ old('short_title') }}"
+                        <input type="text" name="short_title" value="{{ old('short_title', $prefill['short_title'] ?? null) }}"
                                x-on:input="len = $event.target.value.length"
                                data-req="{{ __('Vui lòng nhập tiêu đề rút gọn') }}" data-val-maxlength="55"
                                class="input input-bordered input-sm w-full @error('short_title') input-error @enderror"
@@ -98,7 +111,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="form-control">
                             <label class="label py-0 pb-1.5"><span class="label-text font-medium">{{ __('Ngày bắt đầu') }} <span class="text-error">*</span></span></label>
-                            <input type="text" name="start_date" id="fp-start-date" value="{{ old('start_date') }}"
+                            <input type="text" name="start_date" id="fp-start-date" value="{{ old('start_date', $prefill['start_date'] ?? null) }}"
                                    data-req="{{ __('Vui lòng chọn ngày bắt đầu') }}"
                                    class="input input-bordered input-sm w-full fp-init @error('start_date') input-error @enderror"
                                    placeholder="DD/MM/YYYY">
@@ -106,7 +119,7 @@
                         </div>
                         <div class="form-control">
                             <label class="label py-0 pb-1.5"><span class="label-text font-medium">{{ __('Ngày kết thúc') }} <span class="text-error">*</span></span></label>
-                            <input type="text" name="end_date" id="fp-end-date" value="{{ old('end_date') }}"
+                            <input type="text" name="end_date" id="fp-end-date" value="{{ old('end_date', $prefill['end_date'] ?? null) }}"
                                    data-req="{{ __('Vui lòng chọn ngày kết thúc') }}"
                                    class="input input-bordered input-sm w-full fp-init @error('end_date') input-error @enderror"
                                    placeholder="DD/MM/YYYY">
@@ -138,11 +151,11 @@
 
                     <div class="flex gap-4">
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="radio" name="location_type" value="physical" x-model="locationType" class="radio radio-sm radio-primary" {{ old('location_type', 'physical') === 'physical' ? 'checked' : '' }}>
+                            <input type="radio" name="location_type" value="physical" x-model="locationType" class="radio radio-sm radio-primary" {{ old('location_type', $prefill['location_type'] ?? 'physical') === 'physical' ? 'checked' : '' }}>
                             <span class="text-sm font-medium">{{ __('Trực tiếp') }}</span>
                         </label>
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="radio" name="location_type" value="online" x-model="locationType" class="radio radio-sm radio-primary" {{ old('location_type') === 'online' ? 'checked' : '' }}>
+                            <input type="radio" name="location_type" value="online" x-model="locationType" class="radio radio-sm radio-primary" {{ old('location_type', $prefill['location_type'] ?? null) === 'online' ? 'checked' : '' }}>
                             <span class="text-sm font-medium">{{ __('Trực tuyến') }}</span>
                         </label>
                     </div>
@@ -151,7 +164,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="form-control">
                                 <label class="label py-0 pb-1.5"><span class="label-text font-medium">{{ __('Tên địa điểm') }} <span class="text-error">*</span></span></label>
-                                <input type="text" name="venue_name" value="{{ old('venue_name') }}"
+                                <input type="text" name="venue_name" value="{{ old('venue_name', $prefill['venue_name'] ?? null) }}"
                                        class="input input-bordered input-sm w-full @error('venue_name') input-error @enderror"
                                        placeholder="{{ __('VD: Công viên Thống Nhất') }}">
                                 @error('venue_name')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
@@ -170,7 +183,7 @@
                             instance-id="event-venue"
                             name-province="province_code"
                             name-ward="ward_code"
-                            :province-value="old('province_code')"
+                            :province-value="old('province_code', $prefill['province_code'] ?? null)"
                             :ward-value="old('ward_code')"
                         />
                     </div>
@@ -200,6 +213,26 @@
                             @endforeach
                         </select>
                         @error('heritage_site_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label py-0 pb-1.5">
+                            <span class="label-text font-medium">{{ __('Thuộc hoạt động chiến dịch') }}</span>
+                            <span class="label-text-alt text-xs text-base-content/40">{{ __('Không bắt buộc') }}</span>
+                        </label>
+                        <select id="ts-campaign-activity" name="campaign_activity_id"
+                                class="select select-bordered select-sm w-full ts-init @error('campaign_activity_id') select-error @enderror"
+                                data-ts-placeholder="{{ __('— Không thuộc chiến dịch —') }}">
+                            <option value=""></option>
+                            @foreach($activityOptions as $campaignLabel => $items)
+                            <optgroup label="{{ $campaignLabel }}">
+                                @foreach($items as $item)
+                                <option value="{{ $item->id }}" {{ (string) old('campaign_activity_id', $prefill['campaign_activity_id'] ?? null) === (string) $item->id ? 'selected' : '' }}>{{ $item->label }}</option>
+                                @endforeach
+                            </optgroup>
+                            @endforeach
+                        </select>
+                        @error('campaign_activity_id')<p class="mt-1 text-xs text-error">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="form-control">

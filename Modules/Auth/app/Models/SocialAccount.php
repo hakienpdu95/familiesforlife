@@ -25,11 +25,11 @@ class SocialAccount extends Model
     protected function casts(): array
     {
         return [
-            'access_token'     => 'encrypted',
-            'refresh_token'    => 'encrypted',
+            'access_token' => 'encrypted',
+            'refresh_token' => 'encrypted',
             'token_expires_at' => 'datetime',
-            'linked_at'        => 'datetime',
-            'last_used_at'     => 'datetime',
+            'linked_at' => 'datetime',
+            'last_used_at' => 'datetime',
         ];
     }
 

@@ -18,6 +18,15 @@ class EventListResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'category_name' => $this->category?->name,
+            'campaign_label' => $this->campaignActivity?->campaign?->name_vi,
+            'campaign_year' => $this->campaignActivity?->campaign?->year,
+            'activity_title' => $this->campaignActivity?->title,
+            'activity_org' => $this->campaignActivity?->organizerLabel(),
+            'activity_url' => $this->campaignActivity?->organizer_province_id
+                ? route('backend.provinces.activities.index', ['province' => $this->campaignActivity->organizer_province_id, 'campaign' => $this->campaignActivity->campaign_id]).'#activity-'.$this->campaignActivity->id
+                : null,
+            'province_name' => $this->province?->name,
+            'is_running' => $this->start_date && $this->end_date && now()->between($this->start_date->copy()->startOfDay(), $this->end_date->copy()->endOfDay()),
 
             'start_date' => format_date($this->start_date),
             'end_date' => format_date($this->end_date),

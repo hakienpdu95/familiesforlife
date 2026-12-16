@@ -11,6 +11,7 @@ use Modules\ProvinceShowcase\Enums\ProvincePlaceType;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Http\Resources\ProvinceListResource;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\ListProvincesForAdminHandler;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\ListProvincesForAdminQuery;
+use Modules\ProvinceShowcase\Models\CampaignActivity;
 
 class ProvinceApiController extends Controller
 {
@@ -43,6 +44,16 @@ class ProvinceApiController extends Controller
             sortField: $sortField,
             sortDir: $sortDir,
         ));
+
+        $ids = collect($paginator->items())->pluck('id');
+        $today = now()->toDateString();
+        $request->attributes->set('activityStats', CampaignActivity::query()
+            ->whereIn('organizer_province_id', $ids)
+            ->whereHas('campaign')
+            ->selectRaw('organizer_province_id, count(*) as total, min(case when starts_on >= ? then starts_on end) as next_on', [$today])
+            ->groupBy('organizer_province_id')
+            ->get()
+            ->keyBy('organizer_province_id'));
 
         return response()->json([
             'data' => ProvinceListResource::collection($paginator->items()),

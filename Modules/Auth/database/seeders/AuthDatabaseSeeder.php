@@ -41,7 +41,7 @@ class AuthDatabaseSeeder extends Seeder
     private function createSuperAdminRole(): Role
     {
         $role = Role::firstOrCreate([
-            'name'       => 'super-admin',
+            'name' => 'super-admin',
             'guard_name' => 'web',
         ]);
 
@@ -58,11 +58,11 @@ class AuthDatabaseSeeder extends Seeder
 
         $admins = [
             [
-                'name'  => 'System Administrator',
+                'name' => 'System Administrator',
                 'email' => 'admin@vigiadinh.vn',
             ],
             [
-                'name'  => 'Super Administrator',
+                'name' => 'Super Administrator',
                 'email' => 'super-admin@vigiadinh.vn',
             ],
         ];
@@ -71,12 +71,12 @@ class AuthDatabaseSeeder extends Seeder
             $user = User::firstOrCreate(
                 ['email' => $data['email']],
                 [
-                    'name'             => $data['name'],
-                    'password'         => Hash::make('Admin@123!'),
+                    'name' => $data['name'],
+                    'password' => Hash::make('Admin@123!'),
                     // Email pre-verified, trust_level = 2 (bypass toàn bộ eKYC)
                     'email_verified_at' => $now,
-                    'trust_level'       => 2,
-                    'account_type'      => AccountType::Platform,
+                    'trust_level' => 2,
+                    'account_type' => AccountType::Platform,
                 ]
             );
 
@@ -84,8 +84,8 @@ class AuthDatabaseSeeder extends Seeder
             if (! $user->wasRecentlyCreated) {
                 $user->forceFill([
                     'email_verified_at' => $user->email_verified_at ?? $now,
-                    'trust_level'       => max($user->trust_level, 2),
-                    'account_type'      => AccountType::Platform,
+                    'trust_level' => max($user->trust_level, 2),
+                    'account_type' => AccountType::Platform,
                 ])->save();
             }
 

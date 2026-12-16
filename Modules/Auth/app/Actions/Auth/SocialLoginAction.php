@@ -17,10 +17,10 @@ class SocialLoginAction
 
     /**
      * @param  int|null  $authenticatedUserId  Auth::id() của request hiện tại.
-     *                                          Null = user chưa đăng nhập (luồng login).
-     *                                          Non-null = user đang link thêm social account.
-     *                                          Dùng để abort TRƯỚC khi write DB nếu phát hiện conflict,
-     *                                          tránh tạo ghost user.
+     *                                         Null = user chưa đăng nhập (luồng login).
+     *                                         Non-null = user đang link thêm social account.
+     *                                         Dùng để abort TRƯỚC khi write DB nếu phát hiện conflict,
+     *                                         tránh tạo ghost user.
      */
     public function handle(string $provider, SocialUser $socialUser, ?int $authenticatedUserId = null): SocialLoginResult
     {
@@ -47,13 +47,13 @@ class SocialLoginAction
                 }
 
                 $social->update([
-                    'access_token'     => $socialUser->token,
-                    'refresh_token'    => $socialUser->refreshToken,
+                    'access_token' => $socialUser->token,
+                    'refresh_token' => $socialUser->refreshToken,
                     'token_expires_at' => $socialUser->expiresIn
                         ? now()->addSeconds($socialUser->expiresIn) : null,
-                    'last_used_at'     => now(),
-                    'provider_name'    => $socialUser->getName(),
-                    'provider_avatar'  => $socialUser->getAvatar(),
+                    'last_used_at' => now(),
+                    'provider_name' => $socialUser->getName(),
+                    'provider_avatar' => $socialUser->getAvatar(),
                 ]);
 
                 return new SocialLoginResult($social->user, isNewUser: false, isNewLink: false);
@@ -90,7 +90,7 @@ class SocialLoginAction
             if (! $user->email_verified_at) {
                 $user->update([
                     'email_verified_at' => now(),
-                    'trust_level'       => max($user->trust_level, 1),
+                    'trust_level' => max($user->trust_level, 1),
                 ]);
             }
 
@@ -142,18 +142,18 @@ class SocialLoginAction
         string $email,
     ): void {
         SocialAccount::create([
-            'user_id'          => $user->id,
-            'provider'         => $provider,
+            'user_id' => $user->id,
+            'provider' => $provider,
             'provider_user_id' => $socialUser->getId(),
-            'provider_email'   => $email,
-            'provider_name'    => $socialUser->getName(),
-            'provider_avatar'  => $socialUser->getAvatar(),
-            'access_token'     => $socialUser->token,
-            'refresh_token'    => $socialUser->refreshToken,
+            'provider_email' => $email,
+            'provider_name' => $socialUser->getName(),
+            'provider_avatar' => $socialUser->getAvatar(),
+            'access_token' => $socialUser->token,
+            'refresh_token' => $socialUser->refreshToken,
             'token_expires_at' => $socialUser->expiresIn
                 ? now()->addSeconds($socialUser->expiresIn) : null,
-            'linked_at'        => now(),
-            'last_used_at'     => now(),
+            'linked_at' => now(),
+            'last_used_at' => now(),
         ]);
     }
 
@@ -164,11 +164,11 @@ class SocialLoginAction
     ): User {
         return DB::transaction(function () use ($provider, $socialUser, $email) {
             $user = User::create([
-                'name'              => $socialUser->getName() ?? Str::before($email, '@'),
-                'email'             => $email,
-                'password'          => null,
-                'account_type'      => AccountType::Free,
-                'trust_level'       => 1,
+                'name' => $socialUser->getName() ?? Str::before($email, '@'),
+                'email' => $email,
+                'password' => null,
+                'account_type' => AccountType::Free,
+                'trust_level' => 1,
                 'email_verified_at' => now(),
             ]);
 

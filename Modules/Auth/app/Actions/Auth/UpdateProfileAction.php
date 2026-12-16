@@ -16,21 +16,21 @@ class UpdateProfileAction implements UpdatesUserProfileInformation
     public function update(User $user, array $input): void
     {
         Validator::make($input, [
-            'name'  => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
         ])->validateWithBag('updateProfileInformation');
 
         if ($input['email'] !== $user->email && $user instanceof MustVerifyEmail) {
             $user->forceFill([
-                'name'              => $input['name'],
-                'email'             => $input['email'],
+                'name' => $input['name'],
+                'email' => $input['email'],
                 'email_verified_at' => null,
             ])->save();
 
             $user->sendEmailVerificationNotification();
         } else {
             $user->forceFill([
-                'name'  => $input['name'],
+                'name' => $input['name'],
                 'email' => $input['email'],
             ])->save();
         }

@@ -14,10 +14,10 @@ class LogSuccessfulLogin
     public function handle(Login $event): void
     {
         ActivityLogger::info('Auth', 'login', $event->user, [
-            'ip'         => request()->ip(),
+            'ip' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'remember'   => $event->remember,
-            'method'     => session('auth.method', 'password'),
+            'remember' => $event->remember,
+            'method' => session('auth.method', 'password'),
         ]);
     }
 }

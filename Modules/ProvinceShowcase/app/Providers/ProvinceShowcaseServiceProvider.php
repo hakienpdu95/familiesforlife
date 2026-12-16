@@ -4,6 +4,10 @@ namespace Modules\ProvinceShowcase\Providers;
 
 use App\Models\Province;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\View\View as ViewInstance;
+use Modules\ProvinceShowcase\Features\LoginSpotlight\BuildLoginSpotlightAction;
+use Modules\ProvinceShowcase\Models\ProvinceCampaign;
 use Modules\ProvinceShowcase\Policies\ProvincePolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
@@ -13,7 +17,8 @@ use Nwidart\Modules\Support\ModuleServiceProvider;
  */
 class ProvinceShowcaseServiceProvider extends ModuleServiceProvider
 {
-    protected string $name      = 'ProvinceShowcase';
+    protected string $name = 'ProvinceShowcase';
+
     protected string $nameLower = 'provinceshowcase';
 
     protected array $providers = [
@@ -25,5 +30,10 @@ class ProvinceShowcaseServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Gate::policy(Province::class, ProvincePolicy::class);
+
+        View::composer('auth::layouts.split', function (ViewInstance $view): void {
+            $campaign = ProvinceCampaign::spotlight();
+            $view->with('spotlight', $campaign ? BuildLoginSpotlightAction::run($campaign) : null);
+        });
     }
 }

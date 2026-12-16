@@ -23,6 +23,11 @@ class EventApiController extends Controller
             'size' => ['nullable', 'integer', 'min:5', 'max:100'],
             'search' => ['nullable', 'string', 'max:200'],
             'status' => ['nullable', 'string', 'in:'.implode(',', array_column(EventStatus::cases(), 'value'))],
+            'category_id' => ['nullable', 'integer'],
+            'campaign' => ['nullable', 'string', 'regex:/^(none|any|\d+)$/'],
+            'province_code' => ['nullable', 'string', 'max:5'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
         $sortRaw = $request->input('sort.0');
@@ -32,6 +37,11 @@ class EventApiController extends Controller
         $query = new ListEventsForAdminQuery(
             search: $validated['search'] ?? null,
             status: $validated['status'] ?? null,
+            categoryId: isset($validated['category_id']) ? (int) $validated['category_id'] : null,
+            campaign: $validated['campaign'] ?? null,
+            provinceCode: $validated['province_code'] ?? null,
+            from: $validated['from'] ?? null,
+            to: $validated['to'] ?? null,
             page: max(1, (int) ($validated['page'] ?? 1)),
             perPage: min(100, max(5, (int) ($validated['size'] ?? 20))),
             sortField: $sortField,

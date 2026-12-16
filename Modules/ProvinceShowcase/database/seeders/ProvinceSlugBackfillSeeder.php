@@ -39,7 +39,7 @@ class ProvinceSlugBackfillSeeder extends Seeder
     {
         $base = Str::slug(preg_replace('/^Thành phố\s+/u', '', $name));
         $slug = $base;
-        $i    = 2;
+        $i = 2;
 
         while (Province::where('slug', $slug)->where('id', '!=', $ignoreId)->exists()) {
             $slug = "{$base}-{$i}";

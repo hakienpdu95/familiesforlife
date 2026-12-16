@@ -48,6 +48,7 @@ class BuildEventAttributesAction
             // spec/Heritage_Technical_Specification.md §8.1 — tuỳ chọn ở cả 2 loại location_type
             // (1 sự kiện trực tuyến vẫn có thể "diễn ra tại" 1 di tích về mặt tổ chức/chủ đề).
             'heritage_site_id' => $data->heritage_site_id,
+            'campaign_activity_id' => $data->campaign_activity_id,
             'online_url' => $isPhysical ? null : $data->online_url,
             'website_url' => $data->website_url,
             'price_type' => $data->price_type,

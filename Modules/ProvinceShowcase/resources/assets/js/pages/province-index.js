@@ -1,3 +1,5 @@
+import monthSelectPlugin from 'flatpickr/dist/plugins/monthSelect/index.js';
+import 'flatpickr/dist/plugins/monthSelect/style.css';
 import { createTs } from '@shared/tom-select-factory.js';
 
 import { t } from '../../../../../../resources/js/shared/i18n.js';
@@ -30,6 +32,7 @@ const COLUMNS = [
         formatter(cell) {
             const d = cell.getRow().getData();
             let html = '<span class="font-medium text-sm">' + esc(d.name) + '</span>';
+            if (d.is_spotlight) html += ' <span class="badge badge-success badge-xs align-middle">' + t('Tâm điểm') + '</span>';
             if (d.short_name && d.short_name !== d.name) html += '<div class="text-xs text-base-content/40">' + esc(d.short_name) + '</div>';
             return html;
         },
@@ -67,6 +70,17 @@ const COLUMNS = [
         },
     },
     {
+        title: t('Hoạt động'), field: 'activities_total', width: 130, hozAlign: 'center', headerSort: false,
+        formatter(cell) {
+            const d = cell.getRow().getData();
+            if (!d.activities_total) return EMPTY;
+            const days = d.activities_next_days;
+            const cls = days === null ? 'badge-ghost' : (days <= 30 ? 'badge-error badge-soft' : (days <= 90 ? 'badge-warning badge-soft' : 'badge-ghost'));
+            return '<a href="' + esc(d.activities_url) + '" class="inline-flex items-center gap-1.5 hover:underline"><span class="font-semibold tabular-nums">' + d.activities_total + '</span>'
+                + (days !== null ? '<span class="badge badge-xs ' + cls + '">' + t(':d ngày').replace(':d', days) + '</span>' : '') + '</a>';
+        },
+    },
+    {
         title: t('Trạng thái'), field: 'is_active', width: 140, hozAlign: 'center', sorter: 'boolean',
         formatter(cell) {
             return cell.getValue()
@@ -75,11 +89,14 @@ const COLUMNS = [
         },
     },
     {
-        title: '', field: 'id', width: 70, hozAlign: 'center', headerSort: false, frozen: true,
+        title: '', field: 'id', width: 96, hozAlign: 'center', headerSort: false, frozen: true,
         formatter(cell) {
             const d = cell.getRow().getData();
             if (!d.can_update) return '';
-            return '<a href="' + esc(d.edit_url) + ('" class="btn btn-ghost btn-xs btn-square" title="' + t('Sửa') + '">')
+            return '<a href="' + esc(d.campaign_url) + ('" class="btn btn-ghost btn-xs btn-square" title="' + t('Chiến dịch & nhận diện') + '">')
+                + '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21V4m0 0h13l-2 4 2 4H3"/></svg>'
+                + '</a>'
+                + '<a href="' + esc(d.edit_url) + ('" class="btn btn-ghost btn-xs btn-square" title="' + t('Sửa') + '">')
                 + '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>'
                 + '</a>';
         },
@@ -242,6 +259,119 @@ document.addEventListener('alpine:init', () => {
                 tsIsActive?.setValue('', true);
                 history.replaceState(null, '', location.pathname);
                 this.refresh();
+            },
+        };
+    });
+});
+
+document.addEventListener('alpine:init', () => {
+    Alpine.data('activityRadar', ({ rows = [], window: win = 'rolling', from = '', to = '' } = {}) => {
+        const KEY = 'ps.radar';
+        const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+        let timer = null;
+        return {
+            open: saved.open ?? true,
+            gran: saved.gran ?? 'month',
+            sort: saved.sort ?? 'soon',
+            filtersOpen: saved.filtersOpen ?? true,
+            loading: false,
+            init() {
+                this.$watch(() => [this.open, this.gran, this.sort, this.filtersOpen], () => localStorage.setItem(KEY, JSON.stringify({
+                    open: this.open, gran: this.gran, sort: this.sort, filtersOpen: this.filtersOpen,
+                })));
+                this.$nextTick(() => { this._initSelects(); this._initRange(); });
+            },
+            get order() {
+                const list = [...rows];
+                const cmpName = (a, b) => a.name.localeCompare(b.name);
+                if (this.sort === 'name') list.sort(cmpName);
+                else if (this.sort === 'count') list.sort((a, b) => b.count - a.count || cmpName(a, b));
+                else list.sort((a, b) => (a.next ?? 1e9) - (b.next ?? 1e9) || b.count - a.count || cmpName(a, b));
+                return Object.fromEntries(list.map((r, i) => [r.key, i]));
+            },
+            rank(key) { return this.order[key] ?? 999; },
+            submit(delay = 350) {
+                clearTimeout(timer);
+                timer = setTimeout(() => { this.loading = true; this.$refs.form.requestSubmit(); }, delay);
+            },
+            preset(key) {
+                this.$refs.window.value = key;
+                this.$refs.from.value = '';
+                this.$refs.to.value = '';
+                this.submit(0);
+            },
+            _initSelects() {
+                if (!window.createTs) return;
+                const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+                const campaign = this.$refs.campaign;
+                if (campaign) {
+                    window.createTs(campaign, {
+                        plugins: [],
+                        maxOptions: null,
+                        render: {
+                            option: (d) => {
+                                const o = campaign.querySelector(`option[value="${CSS.escape(d.value)}"]`)?.dataset || {};
+                                return `<div class="flex items-center gap-2 py-0.5"><span class="min-w-0 flex-1 truncate">${esc(d.text)}</span>`
+                                    + (o.spotlight === '1' ? `<span class="badge badge-success badge-xs">${esc(t('Tâm điểm'))}</span>` : '')
+                                    + (o.count ? `<span class="badge badge-ghost badge-xs">${esc(o.count)}</span>` : '') + '</div>';
+                            },
+                            item: (d) => `<div class="truncate">${esc(d.text)}</div>`,
+                        },
+                        onChange: () => this.submit(0),
+                    });
+                }
+                this.$root.querySelectorAll('select[data-radar-multi]').forEach((el) => {
+                    window.createTs(el, {
+                        plugins: ['remove_button', 'clear_button'],
+                        maxOptions: null,
+                        hideSelected: true,
+                        closeAfterSelect: false,
+                        placeholder: el.getAttribute('placeholder'),
+                        onChange: () => this.submit(),
+                    });
+                });
+            },
+            _initRange() {
+                const el = this.$refs.range;
+                if (!el || !window.initDateRangePicker || el._flatpickr) return;
+                const toDate = (ym) => (ym ? new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1) : null);
+                const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                const now = new Date();
+                const paint = (inst) => setTimeout(() => {
+                    const [a, b] = inst.selectedDates;
+                    const ka = a ? a.getFullYear() * 12 + a.getMonth() : null;
+                    const kb = b ? b.getFullYear() * 12 + b.getMonth() : ka;
+                    inst.calendarContainer.querySelectorAll('.flatpickr-monthSelect-month').forEach((cell, i) => {
+                        const k = inst.currentYear * 12 + i;
+                        cell.classList.toggle('startRange', k === ka);
+                        cell.classList.toggle('endRange', k === kb && b);
+                        cell.classList.toggle('selected', k === ka || (b && k === kb));
+                        cell.classList.toggle('inRange', ka !== null && k > ka && k < kb);
+                        cell.classList.toggle('today', inst.currentYear === now.getFullYear() && i === now.getMonth());
+                    });
+                }, 0);
+                const fp = window.initDateRangePicker(el, {
+                    allowInput: false,
+                    disableMobile: true,
+                    plugins: [monthSelectPlugin({ shorthand: true, dateFormat: 'm/Y', altFormat: 'm/Y' })],
+                    defaultDate: [toDate(from), toDate(to)].filter(Boolean),
+                    onOpen: (d, s2, inst) => { const first = inst.selectedDates[0]; if (first) inst.changeYear(first.getFullYear()); paint(inst); },
+                    onYearChange: (d, s2, inst) => paint(inst),
+                    onChange: (d, s2, inst) => paint(inst),
+                    onClose: (dates) => {
+                        if (!dates.length) return;
+                        const [a, b] = dates.length === 2 ? dates : [dates[0], dates[0]];
+                        const nf = ym(a);
+                        const nt = ym(b);
+                        if (nf === from && nt === to) return;
+                        this.$refs.window.value = 'custom';
+                        this.$refs.from.value = nf;
+                        this.$refs.to.value = nt;
+                        this.submit(0);
+                    },
+                });
+                fp.l10n = { ...fp.l10n, rangeSeparator: ' → ' };
+                if (fp.selectedDates.length) fp.setDate(fp.selectedDates, false);
             },
         };
     });

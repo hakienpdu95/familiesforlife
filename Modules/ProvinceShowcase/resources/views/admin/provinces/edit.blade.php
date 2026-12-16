@@ -1,20 +1,13 @@
 @extends('layouts.backend')
-@section('title', __('Sửa tỉnh thành'))
+@section('title', __('Sửa tỉnh thành').' — '.$province->name)
 
 @section('content')
 
-<div class="flex items-center justify-between mb-6">
-    <div>
-        <h1 class="text-2xl font-bold text-base-content">{{ __('Sửa tỉnh thành') }}</h1>
-        <p class="text-sm text-base-content/50 mt-0.5">{{ $province->name }}</p>
-    </div>
-    <a href="{{ route('backend.provinces.index') }}" class="btn btn-ghost btn-sm gap-1.5">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-        </svg>
-        {{ __('Quay lại') }}
-    </a>
-</div>
+@include('provinceshowcase::admin.partials.province-hub', ['active' => 'info'])
+
+@if(session('success'))
+<div class="alert alert-success alert-soft mb-4 text-sm"><span>{{ session('success') }}</span></div>
+@endif
 
 @if($errors->any())
 <div class="alert alert-error py-3 px-4 mb-5 flex items-start gap-3 text-sm">
@@ -31,23 +24,24 @@
     @csrf
     @method('PUT')
 
-    <div class="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-6 items-start">
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
 
         @php
             $mediaFields = ['logo', 'slogan', 'description', 'cover_image', 'tvc_video_url', 'vr360_map_url', 'highlight_tags'];
             $errorKeys = collect($errors->keys())->map(fn ($k) => \Illuminate\Support\Str::before($k, '.'));
-            $initialTab = $errorKeys->intersect($mediaFields)->isNotEmpty() ? 'media' : 'admin';
+            $initialTab = $errorKeys->intersect($mediaFields)->isNotEmpty() ? 'media' : (request('tab') === 'campaigns' ? 'campaigns' : 'admin');
             $tags = old('highlight_tags', $province->highlight_tags ?? []);
         @endphp
-        <div class="card bg-base-100 shadow-sm border border-base-200" x-data="{ tab: '{{ $initialTab }}' }">
+        <div class="card min-w-0 bg-base-100 shadow-sm border border-base-200" x-data="{ tab: '{{ $initialTab }}' }" @province-tab.window="tab = $event.detail; $el.scrollIntoView({ behavior: 'smooth', block: 'start' })">
 
             <div class="border-b border-base-200 px-3">
                 <nav class="flex -mb-px overflow-x-auto whitespace-nowrap" role="tablist">
-                    @foreach(['admin' => 'Hành chính', 'media' => 'Truyền thông & Media'] as $key => $label)
+                    @foreach(['admin' => __('Hành chính'), 'media' => __('Truyền thông & Media'), 'campaigns' => __('Chiến dịch')] as $key => $label)
                     <button type="button" role="tab" :aria-selected="tab === '{{ $key }}'" @click="tab = '{{ $key }}'"
-                            class="px-1 py-4 mr-6 text-sm font-medium border-b-2 transition-colors"
+                            class="flex items-center gap-1.5 px-1 py-4 mr-6 text-sm font-medium border-b-2 transition-colors"
                             :class="tab === '{{ $key }}' ? 'border-primary text-primary' : 'border-transparent text-base-content/50 hover:text-base-content hover:border-base-content/20'">
                         {{ $label }}
+                        @if($key === 'campaigns')<span class="badge badge-xs badge-ghost">{{ $campaignList->count() }}</span>@endif
                     </button>
                     @endforeach
                 </nav>
@@ -243,9 +237,157 @@
 
             </div>
 
+            <div class="card-body p-4 space-y-3" x-show="tab === 'campaigns'" x-cloak>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-semibold">{{ __('Chiến dịch của :name', ['name' => $province->short_name ?: $province->name]) }}</h2>
+                        <p class="text-xs text-base-content/50">{{ __('Mỗi năm một chiến dịch. Chiến dịch được chỉ định tâm điểm sẽ hiển thị ở trang đăng nhập.') }}</p>
+                    </div>
+                    <a href="{{ route('backend.provinces.campaign.edit', ['province' => $province, 'new' => 1]) }}" class="btn btn-primary btn-sm">+ {{ __('Chiến dịch mới') }}</a>
+                </div>
+                @if($campaignList->isEmpty())
+                <div class="rounded-lg border-2 border-dashed border-base-300 py-10 text-center text-sm text-base-content/50">
+                    {{ __('Chưa có chiến dịch nào.') }}
+                    <a href="{{ route('backend.provinces.campaign.edit', ['province' => $province, 'new' => 1]) }}" class="link link-primary">{{ __('Tạo chiến dịch đầu tiên') }}</a>
+                </div>
+                @else
+                <div class="overflow-x-auto rounded-lg border border-base-200">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr class="bg-base-200/50">
+                                <th class="w-16">{{ __('Năm') }}</th>
+                                <th>{{ __('Chiến dịch') }}</th>
+                                <th>{{ __('Thời gian') }}</th>
+                                <th class="text-center">{{ __('Mốc') }}</th>
+                                <th>{{ __('Trạng thái') }}</th>
+                                <th class="w-20"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($campaignList as $c)
+                            <tr class="hover">
+                                <td class="font-bold tabular-nums">{{ $c->year }}</td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded border border-base-200" style="background: {{ $c->surface }}">
+                                            @if($c->logo_url)
+                                            <img src="{{ $c->logo_url }}" alt="" width="32" height="32" class="h-full w-full object-contain">
+                                            @else
+                                            <span class="size-3 rounded-full" style="background: {{ $c->primary }}"></span>
+                                            @endif
+                                        </span>
+                                        <div class="min-w-0 max-w-64">
+                                            <p class="truncate font-medium" title="{{ $c->name }}">{{ $c->name }}</p>
+                                            @if($c->theme)<p class="truncate text-xs text-base-content/50" title="{{ $c->theme }}">{{ $c->theme }}</p>@endif
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-xs tabular-nums">{{ $c->period ?? '—' }}</td>
+                                <td class="whitespace-nowrap text-center text-xs tabular-nums">
+                                    <span class="font-semibold">{{ $c->milestones_total }}</span>
+                                    @if($c->milestones_upcoming)<span class="block text-[0.65rem] text-base-content/40">{{ __(':count sắp tới', ['count' => $c->milestones_upcoming]) }}</span>@endif
+                                </td>
+                                <td>
+                                    <div class="flex flex-col items-start gap-1 whitespace-nowrap">
+                                        @if($c->is_spotlight)<span class="badge badge-success badge-sm">{{ __('Tâm điểm') }}</span>@endif
+                                        @if($c->is_running)<span class="badge badge-info badge-soft badge-sm">{{ __('Đang diễn ra') }}</span>@endif
+                                        @if(! $c->logo_url)<span class="badge badge-warning badge-soft badge-sm">{{ __('Thiếu logo') }}</span>@endif
+                                    </div>
+                                </td>
+                                <td class="text-right">
+                                    <a href="{{ route('backend.provinces.campaign.edit', ['province' => $province, 'campaign' => $c->id]) }}" class="btn btn-ghost btn-xs whitespace-nowrap">{{ __('Mở') }} →</a>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                @endif
+            </div>
+
         </div>
 
         <div class="xl:sticky xl:top-4 space-y-4">
+            @php
+                $hubLatest = $campaignList->firstWhere('is_spotlight', true) ?? $campaignList->first();
+                $profileChecks = \Modules\ProvinceShowcase\Support\ProvinceProfile::checks($province);
+            @endphp
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body p-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide">{{ __('Chiến dịch & tâm điểm') }}</p>
+                        <a href="{{ route('backend.provinces.campaign.edit', $province) }}" class="link link-primary link-hover text-xs">{{ __('Quản lý') }} →</a>
+                    </div>
+                    @if($hubLatest)
+                    <a href="{{ route('backend.provinces.campaign.edit', ['province' => $province, 'campaign' => $hubLatest->id]) }}"
+                       class="block rounded-lg border border-base-200 p-3 transition hover:border-primary/40" style="background: {{ $hubLatest->surface }}">
+                        <div class="flex items-center gap-2">
+                            @if($hubLatest->logo_url)
+                            <img src="{{ $hubLatest->logo_url }}" alt="" width="40" height="40" class="size-10 object-contain">
+                            @endif
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold tabular-nums" style="color: {{ $hubLatest->primary }}">{{ $hubLatest->year }}</p>
+                                <p class="line-clamp-2 text-sm font-semibold leading-snug" style="color: {{ $hubLatest->primary }}">{{ $hubLatest->name }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-2 flex flex-wrap gap-1">
+                            @if($hubLatest->is_spotlight)<span class="badge badge-success badge-xs">{{ __('Tâm điểm đăng nhập') }}</span>@endif
+                            <span class="badge badge-ghost badge-xs">{{ __(':count mốc', ['count' => $hubLatest->milestones_total]) }}</span>
+                            @if($hubLatest->period)<span class="badge badge-ghost badge-xs">{{ $hubLatest->period }}</span>@endif
+                        </div>
+                    </a>
+                    @else
+                    <a href="{{ route('backend.provinces.campaign.edit', ['province' => $province, 'new' => 1]) }}" class="btn btn-outline btn-sm w-full">+ {{ __('Tạo chiến dịch') }}</a>
+                    @endif
+                    @if($spotlight && (int) $spotlight->province_id !== (int) $province->id)
+                    <p class="text-xs text-base-content/50">{{ __('Tâm điểm đăng nhập hiện thuộc tỉnh khác: :name.', ['name' => $spotlight->name_vi]) }}</p>
+                    @elseif(! $spotlight)
+                    <p class="text-xs text-base-content/50">{{ __('Chưa có tỉnh/thành nào làm tâm điểm đăng nhập.') }}</p>
+                    @endif
+                </div>
+            </div>
+
+            <div class="card min-w-0 bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body gap-2 p-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide">{{ __('Hoạt động hưởng ứng') }}</p>
+                        <a href="{{ route('backend.provinces.activities.index', $province) }}" class="link link-hover text-xs text-primary">{{ __('Quản lý') }} →</a>
+                    </div>
+                    @forelse($activityCampaigns as $ac)
+                    <a href="{{ route('backend.provinces.activities.index', ['province' => $province, 'campaign' => $ac->id]) }}" class="flex items-center gap-2 rounded-lg border border-base-200 px-2.5 py-2 hover:bg-base-200/50">
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-medium" title="{{ $ac->name }}">{{ $ac->name }}</span>
+                            <span class="block text-xs text-base-content/50">{{ $ac->is_host ? __('Chủ trì') : __(':host chủ trì', ['host' => $ac->host_name]) }}</span>
+                        </span>
+                        <span class="text-right">
+                            <span class="block text-sm font-bold tabular-nums">{{ $ac->is_host ? $ac->total : $ac->mine }}</span>
+                            <span class="block text-[0.65rem] text-base-content/50">{{ $ac->is_host ? __('tổng') : __('của tỉnh') }}</span>
+                        </span>
+                    </a>
+                    @empty
+                    <p class="text-xs text-base-content/50">{{ __('Chưa tham gia chiến dịch nào.') }}</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="card bg-base-100 shadow-sm border border-base-200">
+                <div class="card-body p-3">
+                    <div class="mb-2 flex items-center justify-between">
+                        <p class="text-xs font-semibold text-base-content/40 uppercase tracking-wide">{{ __('Hồ sơ truyền thông') }}</p>
+                        <span class="text-xs font-semibold tabular-nums">{{ count(array_filter($profileChecks)) }}/{{ count($profileChecks) }}</span>
+                    </div>
+                    <progress class="progress progress-primary mb-2 w-full" value="{{ \Modules\ProvinceShowcase\Support\ProvinceProfile::score($profileChecks) }}" max="100"></progress>
+                    <ul class="grid grid-cols-2 gap-x-2 gap-y-1">
+                        @foreach($profileChecks as $label => $ok)
+                        <li class="flex items-center gap-1.5 text-xs {{ $ok ? '' : 'text-base-content/50' }}">
+                            <span class="flex size-3.5 items-center justify-center rounded-full text-[0.55rem] {{ $ok ? 'bg-success text-success-content' : 'border border-base-300' }}">{{ $ok ? '✓' : '' }}</span>
+                            {{ $label }}
+                        </li>
+                        @endforeach
+                    </ul>
+                    <button type="button" class="btn btn-ghost btn-xs mt-2 w-full" @click="$dispatch('province-tab', 'media')">{{ __('Bổ sung ở tab Truyền thông') }}</button>
+                </div>
+            </div>
             <div class="card bg-base-100 shadow-sm border border-base-200">
                 <div class="card-body p-3">
 

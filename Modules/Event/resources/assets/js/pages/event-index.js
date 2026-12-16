@@ -24,15 +24,25 @@ function csrf() {
 
 const COLUMNS = [
     {
-        title: t('Sự kiện'), field: 'title', minWidth: 220, sorter: 'string', frozen: true,
+        title: t('Sự kiện'), field: 'title', minWidth: 240, sorter: 'string',
         formatter(cell) {
             const d = cell.getRow().getData();
-            return '<span class="font-medium text-sm">' + esc(d.title) + '</span>'
-                + '<div class="text-xs text-base-content/40 font-mono">' + esc(d.slug) + '</div>';
+            let html = '<div class="py-1 whitespace-normal"><a href="' + esc(d.edit_url) + '" class="font-medium text-sm leading-snug hover:text-primary">' + esc(d.title) + '</a>';
+            if (d.campaign_label) {
+                html += '<div class="mt-1 flex flex-wrap items-center gap-1 text-xs">'
+                    + '<span class="badge badge-primary badge-soft badge-xs whitespace-nowrap">' + esc(d.campaign_year) + ' · ' + esc(d.campaign_label) + '</span>'
+                    + (d.activity_url
+                        ? '<a href="' + esc(d.activity_url) + '" class="truncate text-base-content/55 hover:text-primary hover:underline" title="' + esc(d.activity_title) + '">↳ ' + esc(d.activity_org) + '</a>'
+                        : '<span class="truncate text-base-content/55">↳ ' + esc(d.activity_org || '') + '</span>')
+                    + '</div>';
+            } else {
+                html += '<div class="text-xs text-base-content/40 font-mono truncate">' + esc(d.slug) + '</div>';
+            }
+            return html + '</div>';
         },
     },
     {
-        title: t('Danh mục'), field: 'category_name', minWidth: 150, headerSort: false,
+        title: t('Danh mục'), field: 'category_name', width: 130, headerSort: false,
         formatter(cell) {
             const d = cell.getRow().getData();
             if (!d.category_name) return '<span class="text-base-content/25 text-xs">—</span>';
@@ -40,10 +50,17 @@ const COLUMNS = [
         },
     },
     {
-        title: t('Thời gian'), field: 'start_date', width: 170, headerSort: false,
+        title: t('Thời gian'), field: 'start_date', width: 175, sorter: 'string',
         formatter(cell) {
             const d = cell.getRow().getData();
-            return '<span class="text-sm">' + esc(d.start_date) + ' – ' + esc(d.end_date) + '</span>';
+            return '<div class="whitespace-normal"><span class="text-sm tabular-nums">' + esc(d.start_date) + (d.end_date && d.end_date !== d.start_date ? ' – ' + esc(d.end_date) : '') + '</span>'
+                + (d.is_running ? '<div><span class="badge badge-success badge-soft badge-xs">' + t('Đang diễn ra') + '</span></div>' : '') + '</div>';
+        },
+    },
+    {
+        title: t('Tỉnh/thành'), field: 'province_name', width: 120, responsive: 3, headerSort: false,
+        formatter(cell) {
+            return cell.getValue() ? '<span class="text-sm" title="' + esc(cell.getValue()) + '">' + esc(String(cell.getValue()).replace(/^(Thành phố|Tỉnh)\s+/u, '')) + '</span>' : '<span class="text-base-content/25 text-xs">—</span>';
         },
     },
     {
@@ -54,7 +71,7 @@ const COLUMNS = [
         },
     },
     {
-        title: '', field: 'id', minWidth: 300, hozAlign: 'right', headerSort: false, frozen: true,
+        title: '', field: 'id', width: 270, hozAlign: 'right', headerSort: false, frozen: true, responsive: 0,
         formatter(cell) {
             const d = cell.getRow().getData();
             let html = '<div class="flex items-center justify-end gap-1.5">';
@@ -215,39 +232,91 @@ document.addEventListener('alpine:init', () => {
         const { apiUrl = '' } = serverData;
 
         let tableInst = null;
-        let tsStatus  = null;
-
-        const optText = (ts, v) => ts?.options?.[v]?.text ?? v;
+        const ts = {};
+        let fp = null;
+        const KEYS = { status: 'st', campaign: 'cp', category: 'cat', province: 'pv', from: 'from', to: 'to' };
+        const EMPTY = { search: '', status: '', campaign: '', category: '', province: '', from: '', to: '' };
+        const optText = (inst, v) => inst?.options?.[v]?.text?.replace(/^(—\s)+/, '') ?? v;
+        const dmy = (v) => (v ? v.split('-').reverse().join('/') : '');
 
         return {
-            filters: { search: '', status: '' },
+            filters: { ...EMPTY },
 
             get hasFilters() {
-                return !!(this.filters.search || this.filters.status);
+                return Object.values(this.filters).some(Boolean);
             },
 
             get activeChips() {
                 const chips = [], f = this.filters;
                 if (f.search) chips.push({ key: 'search', label: (t('Tìm:') + ' ') + f.search });
-                if (f.status) chips.push({ key: 'status', label: optText(tsStatus, f.status) });
+                if (f.status) chips.push({ key: 'status', label: optText(ts.status, f.status) });
+                if (f.campaign) chips.push({ key: 'campaign', label: t('Chiến dịch:') + ' ' + optText(ts.campaign, f.campaign) });
+                if (f.category) chips.push({ key: 'category', label: t('Danh mục:') + ' ' + optText(ts.category, f.category) });
+                if (f.province) chips.push({ key: 'province', label: t('Tỉnh:') + ' ' + optText(ts.province, f.province) });
+                if (f.from || f.to) chips.push({ key: 'range', label: dmy(f.from) + ' – ' + dmy(f.to) });
                 return chips;
             },
 
             init() {
                 const p = new URLSearchParams(location.search);
-                if (p.has('q'))  this.filters.search = p.get('q');
-                if (p.has('st')) this.filters.status = p.get('st');
-                this.$nextTick(() => { this._setup(); this._initTomSelects(); });
+                if (p.has('q')) this.filters.search = p.get('q');
+                Object.entries(KEYS).forEach(([k, q]) => { if (p.has(q)) this.filters[k] = p.get(q); });
+                this.$nextTick(() => { this._setup(); this._initTomSelects(); this._initRange(); this._initCoverage(); });
             },
 
             _initTomSelects() {
-                const statusEl = document.getElementById('ts-status');
-                if (!statusEl) return;
+                const make = createTs;
+                [['status', 'ts-status', t('Tất cả trạng thái')], ['campaign', 'ts-campaign', t('Tất cả chiến dịch')], ['category', 'ts-category', t('Tất cả danh mục')], ['province', 'ts-province', t('Tất cả tỉnh/thành')]]
+                    .forEach(([key, id, placeholder]) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        ts[key] = make(el, {
+                            placeholder,
+                            maxOptions: null,
+                            items: this.filters[key] ? [this.filters[key]] : [],
+                            onChange: (v) => { this.filters[key] = v || ''; this.onFilterChange(); },
+                        });
+                    });
+            },
 
-                tsStatus = createTs(statusEl, {
-                    placeholder: t('Tất cả trạng thái'),
-                    onChange() { statusEl.dispatchEvent(new Event('change', { bubbles: true })); },
+            _initRange() {
+                const el = this.$refs.range;
+                if (!el || !window.initDateRangePicker) return;
+                const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                fp = window.initDateRangePicker(el, {
+                    allowInput: false,
+                    disableMobile: true,
+                    defaultDate: [this.filters.from, this.filters.to].filter(Boolean),
+                    onClose: (dates) => {
+                        const from = dates[0] ? iso(dates[0]) : '';
+                        const to = dates[1] ? iso(dates[1]) : from;
+                        if (from === this.filters.from && to === this.filters.to) return;
+                        this.filters.from = from;
+                        this.filters.to = to;
+                        this.onFilterChange();
+                    },
                 });
+                fp.l10n = { ...fp.l10n, rangeSeparator: ' → ' };
+                if (fp.selectedDates.length) fp.setDate(fp.selectedDates, false);
+            },
+
+            _initCoverage() {
+                const el = document.querySelector('[data-cov-picker]');
+                if (!el || !window.createTs) return;
+                const current = el.value;
+                window.createTs(el, {
+                    plugins: [],
+                    maxOptions: null,
+                    onChange: (v) => { if (v && v !== current) window.location.href = v; },
+                });
+            },
+
+            quick(patch) {
+                this.filters = { ...this.filters, status: '', campaign: '', ...patch };
+                ts.status?.setValue(this.filters.status, true);
+                ts.campaign?.setValue(this.filters.campaign, true);
+                this.onFilterChange();
+                document.getElementById('event-table')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             },
 
             _setup() {
@@ -260,6 +329,11 @@ document.addEventListener('alpine:init', () => {
                         const p = {}, f = self.filters;
                         if (f.search) p.search = f.search;
                         if (f.status) p.status = f.status;
+                        if (f.campaign) p.campaign = f.campaign;
+                        if (f.category) p.category_id = f.category;
+                        if (f.province) p.province_code = f.province;
+                        if (f.from) p.from = f.from;
+                        if (f.to) p.to = f.to;
                         return p;
                     },
                     ajaxResponse: (_u, _p, res) => res,
@@ -293,7 +367,7 @@ document.addEventListener('alpine:init', () => {
                     columns: COLUMNS,
                     placeholder: '<div class="py-16 text-center opacity-40">'
                         + '<svg class="w-12 h-12 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>'
-                        + ('<p class="text-sm">' + t('Chưa có sự kiện nào') + '</p></div>'),
+                        + ('<p class="text-sm">' + t('Không có sự kiện phù hợp') + '</p></div>'),
                 });
 
                 window.eventTable = tableInst;
@@ -301,8 +375,10 @@ document.addEventListener('alpine:init', () => {
 
             onFilterChange() {
                 const p = new URLSearchParams(), f = this.filters;
-                if (f.search) p.set('q',  f.search);
-                if (f.status) p.set('st', f.status);
+                if (f.search) p.set('q', f.search);
+                Object.entries(KEYS).forEach(([k, q]) => { if (f[k]) p.set(q, f[k]); });
+                const cov = new URLSearchParams(location.search).get('cov');
+                if (cov) p.set('cov', cov);
                 const qs = p.toString();
                 history.replaceState(null, '', qs ? '?' + qs : location.pathname);
                 tableInst?.replaceData();
@@ -312,15 +388,16 @@ document.addEventListener('alpine:init', () => {
 
             removeChip(key) {
                 if (key === 'search') this.filters.search = '';
-                if (key === 'status') { this.filters.status = ''; tsStatus?.setValue('', true); }
+                if (key === 'range') { this.filters.from = ''; this.filters.to = ''; fp?.clear(false); }
+                if (ts[key]) { this.filters[key] = ''; ts[key].setValue('', true); }
                 this.onFilterChange();
             },
 
             reset() {
-                this.filters = { search: '', status: '' };
-                tsStatus?.setValue('', true);
-                history.replaceState(null, '', location.pathname);
-                tableInst?.replaceData();
+                this.filters = { ...EMPTY };
+                Object.values(ts).forEach((inst) => inst.setValue('', true));
+                fp?.clear(false);
+                this.onFilterChange();
             },
         };
     });

@@ -39,7 +39,7 @@ Route::post('/email/verification-notification', [EmailVerificationController::cl
 
 // Social OAuth — redirect + callback không cần auth (user chưa login)
 Route::prefix('auth/social')->name('auth.social.')->group(function () {
-    Route::get('{provider}',          [SocialAuthController::class, 'redirect'])->name('redirect');
+    Route::get('{provider}', [SocialAuthController::class, 'redirect'])->name('redirect');
     Route::get('{provider}/callback', [SocialAuthController::class, 'callback'])->name('callback');
 });
 

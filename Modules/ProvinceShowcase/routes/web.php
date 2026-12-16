@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Http\CampaignActivityAdminController;
+use Modules\ProvinceShowcase\Features\CampaignManagement\Http\CampaignAdminController;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Http\ProvinceAdminController;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Http\ProvinceApiController;
 use Modules\ProvinceShowcase\Features\PublicShowcase\Http\ProvincePublicController;
@@ -31,6 +33,19 @@ Route::middleware(['auth'])
         Route::get('/', [ProvinceAdminController::class, 'index'])->name('index');
         Route::get('{province}/edit', [ProvinceAdminController::class, 'edit'])->name('edit');
         Route::put('{province}', [ProvinceAdminController::class, 'update'])->name('update');
+        Route::get('{province}/campaign', [CampaignAdminController::class, 'edit'])->name('campaign.edit');
+        Route::put('{province}/campaign', [CampaignAdminController::class, 'save'])->name('campaign.save');
+        Route::patch('{province}/campaign/{campaign}/spotlight', [CampaignAdminController::class, 'spotlight'])->name('campaign.spotlight');
+        Route::delete('{province}/campaign/{campaign}', [CampaignAdminController::class, 'destroy'])->name('campaign.destroy');
+        Route::get('{province}/activities', [CampaignActivityAdminController::class, 'index'])->name('activities.index');
+        Route::post('{province}/activities', [CampaignActivityAdminController::class, 'store'])->name('activities.store');
+        Route::get('{province}/activities/export', [CampaignActivityAdminController::class, 'export'])->name('activities.export');
+        Route::post('{province}/activities/bulk', [CampaignActivityAdminController::class, 'bulk'])->name('activities.bulk');
+        Route::post('{province}/activities/import', [CampaignActivityAdminController::class, 'import'])->name('activities.import');
+        Route::post('{province}/activities/groups', [CampaignActivityAdminController::class, 'saveGroup'])->name('activities.groups.save');
+        Route::delete('{province}/activities/groups/{group}', [CampaignActivityAdminController::class, 'destroyGroup'])->name('activities.groups.destroy');
+        Route::put('{province}/activities/{activity}', [CampaignActivityAdminController::class, 'update'])->name('activities.update');
+        Route::delete('{province}/activities/{activity}', [CampaignActivityAdminController::class, 'destroy'])->name('activities.destroy');
     });
 
 Route::middleware(['auth'])

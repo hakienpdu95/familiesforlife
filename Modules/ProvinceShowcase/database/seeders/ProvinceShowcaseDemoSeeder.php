@@ -49,7 +49,8 @@ use Modules\Post\Models\PostCategory;
  */
 class ProvinceShowcaseDemoSeeder extends Seeder
 {
-    private const HUE_CODE    = '46';
+    private const HUE_CODE = '46';
+
     private const CA_MAU_CODE = '96';
 
     /** Poster thật đã có sẵn trên disk (storage/app/public/events/posters/) — tái dùng cho sự
@@ -66,93 +67,93 @@ class ProvinceShowcaseDemoSeeder extends Seeder
         // ── Huế — Di sản văn hóa ──────────────────────────────────────
         [
             'province' => 'hue', 'category' => 'di-san-van-hoa',
-            'title'    => 'Đại Nội Huế — dấu ấn triều Nguyễn',
-            'slug'     => 'hue-dai-noi-hue',
-            'excerpt'  => 'Quần thể Đại Nội là trung tâm chính trị của triều Nguyễn suốt hơn 140 năm, nay là di sản văn hóa thế giới giữa lòng Cố đô.',
-            'body'     => '<p>Đại Nội Huế nằm bên bờ sông Hương, là quần thể kiến trúc cung đình quy mô nhất còn lại của Việt Nam, gồm Hoàng thành và Tử Cấm thành với hàng trăm công trình lớn nhỏ.</p><p>Ngọ Môn, điện Thái Hòa hay Thế Miếu vẫn giữ được nét uy nghi cổ kính, thu hút du khách tìm hiểu về đời sống cung đình triều Nguyễn xưa.</p>',
+            'title' => 'Đại Nội Huế — dấu ấn triều Nguyễn',
+            'slug' => 'hue-dai-noi-hue',
+            'excerpt' => 'Quần thể Đại Nội là trung tâm chính trị của triều Nguyễn suốt hơn 140 năm, nay là di sản văn hóa thế giới giữa lòng Cố đô.',
+            'body' => '<p>Đại Nội Huế nằm bên bờ sông Hương, là quần thể kiến trúc cung đình quy mô nhất còn lại của Việt Nam, gồm Hoàng thành và Tử Cấm thành với hàng trăm công trình lớn nhỏ.</p><p>Ngọ Môn, điện Thái Hòa hay Thế Miếu vẫn giữ được nét uy nghi cổ kính, thu hút du khách tìm hiểu về đời sống cung đình triều Nguyễn xưa.</p>',
         ],
         [
             'province' => 'hue', 'category' => 'di-san-van-hoa',
-            'title'    => 'Chùa Thiên Mụ bên dòng sông Hương',
-            'slug'     => 'hue-chua-thien-mu',
-            'excerpt'  => 'Ngôi chùa cổ nhất Huế, biểu tượng gắn liền với dòng sông Hương thơ mộng và đời sống tâm linh của người Cố đô.',
-            'body'     => '<p>Chùa Thiên Mụ được xây dựng từ năm 1601, nổi bật với tháp Phước Duyên bảy tầng soi bóng xuống sông Hương — hình ảnh gắn liền với Huế trong tâm thức nhiều thế hệ.</p><p>Không gian chùa yên tĩnh, nằm trên đồi Hà Khê, là điểm đến quen thuộc của du khách muốn tìm hiểu Phật giáo xứ Huế.</p>',
+            'title' => 'Chùa Thiên Mụ bên dòng sông Hương',
+            'slug' => 'hue-chua-thien-mu',
+            'excerpt' => 'Ngôi chùa cổ nhất Huế, biểu tượng gắn liền với dòng sông Hương thơ mộng và đời sống tâm linh của người Cố đô.',
+            'body' => '<p>Chùa Thiên Mụ được xây dựng từ năm 1601, nổi bật với tháp Phước Duyên bảy tầng soi bóng xuống sông Hương — hình ảnh gắn liền với Huế trong tâm thức nhiều thế hệ.</p><p>Không gian chùa yên tĩnh, nằm trên đồi Hà Khê, là điểm đến quen thuộc của du khách muốn tìm hiểu Phật giáo xứ Huế.</p>',
         ],
         [
             'province' => 'hue', 'category' => 'di-san-van-hoa',
-            'title'    => 'Lăng Tự Đức — chốn thơ mộng giữa lòng Huế',
-            'slug'     => 'hue-lang-tu-duc',
-            'excerpt'  => 'Lăng tẩm mang đậm dấu ấn thi ca của vị vua yêu văn chương, được xem là một trong những công trình đẹp nhất triều Nguyễn.',
-            'body'     => '<p>Khác với vẻ uy nghiêm thường thấy ở lăng tẩm, Lăng Tự Đức được thiết kế như một khu vườn thơ mộng với hồ nước, đình tạ và cây xanh, phản ánh tâm hồn lãng mạn của vua Tự Đức.</p><p>Đây là nơi vua thường lui tới làm thơ, ngâm vịnh lúc sinh thời, trước khi trở thành nơi an nghỉ của ông.</p>',
+            'title' => 'Lăng Tự Đức — chốn thơ mộng giữa lòng Huế',
+            'slug' => 'hue-lang-tu-duc',
+            'excerpt' => 'Lăng tẩm mang đậm dấu ấn thi ca của vị vua yêu văn chương, được xem là một trong những công trình đẹp nhất triều Nguyễn.',
+            'body' => '<p>Khác với vẻ uy nghiêm thường thấy ở lăng tẩm, Lăng Tự Đức được thiết kế như một khu vườn thơ mộng với hồ nước, đình tạ và cây xanh, phản ánh tâm hồn lãng mạn của vua Tự Đức.</p><p>Đây là nơi vua thường lui tới làm thơ, ngâm vịnh lúc sinh thời, trước khi trở thành nơi an nghỉ của ông.</p>',
         ],
 
         // ── Huế — Ẩm thực vùng miền ───────────────────────────────────
         [
             'province' => 'hue', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Bún bò Huế — hồn cốt ẩm thực Cố đô',
-            'slug'     => 'hue-bun-bo-hue',
-            'excerpt'  => 'Tô bún cay nồng, đậm đà hương sả và mắm ruốc — món ăn đại diện cho tinh thần ẩm thực xứ Huế.',
-            'body'     => '<p>Bún bò Huế nổi bật với nước dùng ninh từ xương bò, nêm mắm ruốc và sả đặc trưng, tạo nên vị cay nồng khó lẫn với bất kỳ món bún nào khác.</p><p>Mỗi gia đình, mỗi quán ở Huế lại có một bí quyết nêm nếm riêng, nhưng đều giữ trọn tinh thần đậm đà, cay nồng vốn có của món ăn.</p>',
+            'title' => 'Bún bò Huế — hồn cốt ẩm thực Cố đô',
+            'slug' => 'hue-bun-bo-hue',
+            'excerpt' => 'Tô bún cay nồng, đậm đà hương sả và mắm ruốc — món ăn đại diện cho tinh thần ẩm thực xứ Huế.',
+            'body' => '<p>Bún bò Huế nổi bật với nước dùng ninh từ xương bò, nêm mắm ruốc và sả đặc trưng, tạo nên vị cay nồng khó lẫn với bất kỳ món bún nào khác.</p><p>Mỗi gia đình, mỗi quán ở Huế lại có một bí quyết nêm nếm riêng, nhưng đều giữ trọn tinh thần đậm đà, cay nồng vốn có của món ăn.</p>',
         ],
         [
             'province' => 'hue', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Cơm hến Vỹ Dạ, món ăn dân dã trứ danh',
-            'slug'     => 'hue-com-hen-vy-da',
-            'excerpt'  => 'Từ nguyên liệu bình dị là con hến sông Hương, người Huế đã tạo nên một món ăn dân dã nhưng đầy tinh tế.',
-            'body'     => '<p>Cơm hến kết hợp cơm nguội, hến xào, rau sống, tóp mỡ và nước hến nóng, tạo nên hương vị vừa thanh vừa đậm đà rất riêng của vùng Vỹ Dạ.</p><p>Đây là món ăn gắn liền với đời sống bình dân của người Huế, thường được bán ở các gánh hàng rong ven sông Hương.</p>',
+            'title' => 'Cơm hến Vỹ Dạ, món ăn dân dã trứ danh',
+            'slug' => 'hue-com-hen-vy-da',
+            'excerpt' => 'Từ nguyên liệu bình dị là con hến sông Hương, người Huế đã tạo nên một món ăn dân dã nhưng đầy tinh tế.',
+            'body' => '<p>Cơm hến kết hợp cơm nguội, hến xào, rau sống, tóp mỡ và nước hến nóng, tạo nên hương vị vừa thanh vừa đậm đà rất riêng của vùng Vỹ Dạ.</p><p>Đây là món ăn gắn liền với đời sống bình dân của người Huế, thường được bán ở các gánh hàng rong ven sông Hương.</p>',
         ],
         [
             'province' => 'hue', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Bánh khoái Huế chấm nước lèo gan',
-            'slug'     => 'hue-banh-khoai',
-            'excerpt'  => 'Chiếc bánh giòn rụm ăn kèm nước chấm gan đặc trưng — một trong những món ăn vặt được yêu thích nhất xứ Huế.',
-            'body'     => '<p>Bánh khoái được đổ trên khuôn nhỏ, nhân tôm thịt giá đỗ, chiên giòn vàng ươm, khác biệt với bánh xèo Nam Bộ ở kích thước và cách thưởng thức.</p><p>Điểm đặc trưng làm nên tên tuổi bánh khoái Huế chính là chén nước chấm gan heo pha đậu phộng béo ngậy, không thể thiếu khi ăn kèm.</p>',
+            'title' => 'Bánh khoái Huế chấm nước lèo gan',
+            'slug' => 'hue-banh-khoai',
+            'excerpt' => 'Chiếc bánh giòn rụm ăn kèm nước chấm gan đặc trưng — một trong những món ăn vặt được yêu thích nhất xứ Huế.',
+            'body' => '<p>Bánh khoái được đổ trên khuôn nhỏ, nhân tôm thịt giá đỗ, chiên giòn vàng ươm, khác biệt với bánh xèo Nam Bộ ở kích thước và cách thưởng thức.</p><p>Điểm đặc trưng làm nên tên tuổi bánh khoái Huế chính là chén nước chấm gan heo pha đậu phộng béo ngậy, không thể thiếu khi ăn kèm.</p>',
         ],
 
         // ── Cà Mau — Di sản văn hóa ────────────────────────────────────
         [
             'province' => 'ca-mau', 'category' => 'di-san-van-hoa',
-            'title'    => 'Mũi Cà Mau — điểm cực Nam Tổ quốc',
-            'slug'     => 'ca-mau-mui-ca-mau',
-            'excerpt'  => 'Cột mốc tọa độ quốc gia GPS 0001 đánh dấu điểm cực Nam thiêng liêng của đất nước Việt Nam.',
-            'body'     => '<p>Mũi Cà Mau là điểm địa đầu cực Nam Tổ quốc, nơi du khách có thể chiêm ngưỡng cảnh mặt trời mọc ở biển Đông và lặn ở biển Tây chỉ trong cùng một ngày.</p><p>Cột mốc tọa độ GPS 0001 tại đây trở thành điểm check-in không thể bỏ lỡ của bất kỳ ai khi đặt chân đến vùng đất này.</p>',
+            'title' => 'Mũi Cà Mau — điểm cực Nam Tổ quốc',
+            'slug' => 'ca-mau-mui-ca-mau',
+            'excerpt' => 'Cột mốc tọa độ quốc gia GPS 0001 đánh dấu điểm cực Nam thiêng liêng của đất nước Việt Nam.',
+            'body' => '<p>Mũi Cà Mau là điểm địa đầu cực Nam Tổ quốc, nơi du khách có thể chiêm ngưỡng cảnh mặt trời mọc ở biển Đông và lặn ở biển Tây chỉ trong cùng một ngày.</p><p>Cột mốc tọa độ GPS 0001 tại đây trở thành điểm check-in không thể bỏ lỡ của bất kỳ ai khi đặt chân đến vùng đất này.</p>',
         ],
         [
             'province' => 'ca-mau', 'category' => 'di-san-van-hoa',
-            'title'    => 'Vườn quốc gia Mũi Cà Mau và rừng ngập mặn',
-            'slug'     => 'ca-mau-vuon-quoc-gia',
-            'excerpt'  => 'Hệ sinh thái rừng ngập mặn rộng lớn, nơi cư trú của nhiều loài động thực vật đặc trưng vùng đồng bằng sông Cửu Long.',
-            'body'     => '<p>Vườn quốc gia Mũi Cà Mau là một trong những khu rừng ngập mặn lớn nhất Việt Nam, đóng vai trò quan trọng trong việc chắn sóng, chống sạt lở và điều hòa sinh thái vùng ven biển.</p><p>Du khách có thể trải nghiệm xuyên rừng đước bằng vỏ lãi, tìm hiểu hệ sinh thái ngập mặn độc đáo của miền Tây sông nước.</p>',
+            'title' => 'Vườn quốc gia Mũi Cà Mau và rừng ngập mặn',
+            'slug' => 'ca-mau-vuon-quoc-gia',
+            'excerpt' => 'Hệ sinh thái rừng ngập mặn rộng lớn, nơi cư trú của nhiều loài động thực vật đặc trưng vùng đồng bằng sông Cửu Long.',
+            'body' => '<p>Vườn quốc gia Mũi Cà Mau là một trong những khu rừng ngập mặn lớn nhất Việt Nam, đóng vai trò quan trọng trong việc chắn sóng, chống sạt lở và điều hòa sinh thái vùng ven biển.</p><p>Du khách có thể trải nghiệm xuyên rừng đước bằng vỏ lãi, tìm hiểu hệ sinh thái ngập mặn độc đáo của miền Tây sông nước.</p>',
         ],
         [
             'province' => 'ca-mau', 'category' => 'di-san-van-hoa',
-            'title'    => 'Khu Ramsar Mũi Cà Mau — lá phổi xanh miền Tây',
-            'slug'     => 'ca-mau-ramsar',
-            'excerpt'  => 'Vùng đất ngập nước được công nhận là khu Ramsar thứ 2088 của thế giới, mang giá trị sinh thái quốc tế.',
-            'body'     => '<p>Khu Ramsar Mũi Cà Mau được UNESCO công nhận nhờ giá trị đa dạng sinh học và vai trò quan trọng trong hệ sinh thái đất ngập nước toàn cầu.</p><p>Đây cũng là nơi lưu giữ nhiều loài chim di cư quý hiếm, góp phần định vị Cà Mau trên bản đồ du lịch sinh thái quốc tế.</p>',
+            'title' => 'Khu Ramsar Mũi Cà Mau — lá phổi xanh miền Tây',
+            'slug' => 'ca-mau-ramsar',
+            'excerpt' => 'Vùng đất ngập nước được công nhận là khu Ramsar thứ 2088 của thế giới, mang giá trị sinh thái quốc tế.',
+            'body' => '<p>Khu Ramsar Mũi Cà Mau được UNESCO công nhận nhờ giá trị đa dạng sinh học và vai trò quan trọng trong hệ sinh thái đất ngập nước toàn cầu.</p><p>Đây cũng là nơi lưu giữ nhiều loài chim di cư quý hiếm, góp phần định vị Cà Mau trên bản đồ du lịch sinh thái quốc tế.</p>',
         ],
 
         // ── Cà Mau — Ẩm thực vùng miền ─────────────────────────────────
         [
             'province' => 'ca-mau', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Lẩu mắm Cà Mau đậm vị miền sông nước',
-            'slug'     => 'ca-mau-lau-mam',
-            'excerpt'  => 'Nồi lẩu đậm đà hương mắm cá đồng, quy tụ đủ loại tôm cá rau vườn — tinh hoa ẩm thực miền sông nước.',
-            'body'     => '<p>Lẩu mắm Cà Mau nấu từ mắm cá sặc hoặc cá linh, kết hợp cùng tôm, cá, thịt và hàng chục loại rau đồng, tạo nên hương vị đậm đà đặc trưng Nam Bộ.</p><p>Món ăn thường xuất hiện trong các bữa tiệc gia đình, thể hiện sự sung túc và hiếu khách của người dân vùng đất Mũi.</p>',
+            'title' => 'Lẩu mắm Cà Mau đậm vị miền sông nước',
+            'slug' => 'ca-mau-lau-mam',
+            'excerpt' => 'Nồi lẩu đậm đà hương mắm cá đồng, quy tụ đủ loại tôm cá rau vườn — tinh hoa ẩm thực miền sông nước.',
+            'body' => '<p>Lẩu mắm Cà Mau nấu từ mắm cá sặc hoặc cá linh, kết hợp cùng tôm, cá, thịt và hàng chục loại rau đồng, tạo nên hương vị đậm đà đặc trưng Nam Bộ.</p><p>Món ăn thường xuất hiện trong các bữa tiệc gia đình, thể hiện sự sung túc và hiếu khách của người dân vùng đất Mũi.</p>',
         ],
         [
             'province' => 'ca-mau', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Ba khía Rạch Gốc trứ danh',
-            'slug'     => 'ca-mau-ba-khia-rach-goc',
-            'excerpt'  => 'Đặc sản muối chua nổi tiếng của vùng Rạch Gốc, món quà quê không thể thiếu khi ghé thăm Cà Mau.',
-            'body'     => '<p>Ba khía Rạch Gốc được muối theo bí quyết gia truyền, giữ được vị mặn mòi đặc trưng của vùng nước lợ ven rừng đước.</p><p>Món ăn thường được trộn cùng tỏi ớt chanh đường, ăn kèm cơm trắng hoặc cuốn bánh tráng, trở thành đặc sản trứ danh của Cà Mau.</p>',
+            'title' => 'Ba khía Rạch Gốc trứ danh',
+            'slug' => 'ca-mau-ba-khia-rach-goc',
+            'excerpt' => 'Đặc sản muối chua nổi tiếng của vùng Rạch Gốc, món quà quê không thể thiếu khi ghé thăm Cà Mau.',
+            'body' => '<p>Ba khía Rạch Gốc được muối theo bí quyết gia truyền, giữ được vị mặn mòi đặc trưng của vùng nước lợ ven rừng đước.</p><p>Món ăn thường được trộn cùng tỏi ớt chanh đường, ăn kèm cơm trắng hoặc cuốn bánh tráng, trở thành đặc sản trứ danh của Cà Mau.</p>',
         ],
         [
             'province' => 'ca-mau', 'category' => 'am-thuc-vung-mien',
-            'title'    => 'Cá lóc nướng trui kiểu Nam Bộ',
-            'slug'     => 'ca-mau-ca-loc-nuong-trui',
-            'excerpt'  => 'Món ăn dân dã gắn liền với đời sống miền sông nước, nướng nguyên con trên rơm giữ trọn vị ngọt tự nhiên.',
-            'body'     => '<p>Cá lóc nướng trui là món ăn đặc trưng của người dân Nam Bộ, cá được xiên que nướng trực tiếp trên lửa rơm mà không cần tẩm ướp cầu kỳ.</p><p>Thịt cá ngọt, thơm mùi khói, thường cuốn cùng bánh tráng, rau sống và chấm mắm me — hương vị dân dã khó quên của vùng đất Cà Mau.</p>',
+            'title' => 'Cá lóc nướng trui kiểu Nam Bộ',
+            'slug' => 'ca-mau-ca-loc-nuong-trui',
+            'excerpt' => 'Món ăn dân dã gắn liền với đời sống miền sông nước, nướng nguyên con trên rơm giữ trọn vị ngọt tự nhiên.',
+            'body' => '<p>Cá lóc nướng trui là món ăn đặc trưng của người dân Nam Bộ, cá được xiên que nướng trực tiếp trên lửa rơm mà không cần tẩm ướp cầu kỳ.</p><p>Thịt cá ngọt, thơm mùi khói, thường cuốn cùng bánh tráng, rau sống và chấm mắm me — hương vị dân dã khó quên của vùng đất Cà Mau.</p>',
         ],
     ];
 
@@ -212,8 +213,8 @@ class ProvinceShowcaseDemoSeeder extends Seeder
     public function run(): void
     {
         $creator = User::withoutGlobalScopes()->where('email', 'haidang.pv@vigiadinh.vn')->first();
-        $editor  = User::withoutGlobalScopes()->where('email', 'thuha.btv@vigiadinh.vn')->first();
-        $head    = User::withoutGlobalScopes()->where('email', 'quockhanh.tbt@vigiadinh.vn')->first();
+        $editor = User::withoutGlobalScopes()->where('email', 'thuha.btv@vigiadinh.vn')->first();
+        $head = User::withoutGlobalScopes()->where('email', 'quockhanh.tbt@vigiadinh.vn')->first();
 
         if (! $creator || ! $editor || ! $head) {
             $this->command->warn('  ⚠ Thiếu tài khoản platform (haidang.pv/thuha.btv/quockhanh.tbt@vigiadinh.vn) — chạy ApprovalDatabaseSeeder trước.');
@@ -225,8 +226,8 @@ class ProvinceShowcaseDemoSeeder extends Seeder
         Auth::login($creator);
 
         $articleCount = $this->seedArticles($creator, $editor, $head);
-        $ocopCount    = $this->seedOcopProducts($creator);
-        $eventCount   = $this->seedEvents($creator, $editor, $head);
+        $ocopCount = $this->seedOcopProducts($creator);
+        $eventCount = $this->seedEvents($creator, $editor, $head);
 
         $previousUser ? Auth::login($previousUser) : Auth::logout();
 
@@ -245,8 +246,8 @@ class ProvinceShowcaseDemoSeeder extends Seeder
     private function seedArticles(User $creator, User $editor, User $head): int
     {
         $categoryIds = [
-            'di-san-van-hoa'     => PostCategory::where('slug', 'di-san-van-hoa')->value('id'),
-            'am-thuc-vung-mien'  => PostCategory::where('slug', 'am-thuc-vung-mien')->value('id'),
+            'di-san-van-hoa' => PostCategory::where('slug', 'di-san-van-hoa')->value('id'),
+            'am-thuc-vung-mien' => PostCategory::where('slug', 'am-thuc-vung-mien')->value('id'),
         ];
 
         if (! $categoryIds['di-san-van-hoa'] || ! $categoryIds['am-thuc-vung-mien']) {
@@ -264,14 +265,14 @@ class ProvinceShowcaseDemoSeeder extends Seeder
             Auth::login($creator);
 
             $article = app(CreateArticleAction::class)->handle(ArticleData::from([
-                'category_ids'            => [$categoryIds[$def['category']]],
-                'is_primary_category_id'  => $categoryIds[$def['category']],
-                'province_code'           => $this->provinceCode($def['province']),
+                'category_ids' => [$categoryIds[$def['category']]],
+                'is_primary_category_id' => $categoryIds[$def['category']],
+                'province_code' => $this->provinceCode($def['province']),
             ]));
 
             $translation = app(CreateTranslationAction::class)->handle($article, 'vi', TranslationData::from([
-                'title'   => $def['title'],
-                'slug'    => $def['slug'],
+                'title' => $def['title'],
+                'slug' => $def['slug'],
                 'excerpt' => $def['excerpt'],
             ]));
 
@@ -304,7 +305,7 @@ class ProvinceShowcaseDemoSeeder extends Seeder
         // Danh mục OCOP chính thức (spec/danhmuc.html) — seed bởi OcopCategorySeeder, KHÔNG còn
         // tự tạo danh mục tùy tiện ở đây (bảng phân loại đã cố định theo quy định pháp luật).
         $categorySlugs = array_unique(array_column(self::OCOP_PRODUCTS, 'category'));
-        $categoryIds   = OcopCategory::whereIn('slug', $categorySlugs)->pluck('id', 'slug');
+        $categoryIds = OcopCategory::whereIn('slug', $categorySlugs)->pluck('id', 'slug');
 
         if ($categoryIds->count() < count($categorySlugs)) {
             $this->command->warn('  ⚠ Thiếu danh mục OCOP chính thức — chạy OcopCategorySeeder trước.');
@@ -320,16 +321,16 @@ class ProvinceShowcaseDemoSeeder extends Seeder
             }
 
             app(CreateOcopProductAction::class)->handle(OcopProductData::from([
-                'category_id'       => $categoryIds[$def['category']],
-                'name'              => $def['name'],
-                'star_rating'       => $def['star'],
-                'description'       => $def['description'],
-                'ocop_subject_id'   => $this->demoOcopSubject($def, $creator)->id,
-                'image_path'        => 'ocop/demo-' . $slug . '.jpg',
-                'image_width'       => 800,
-                'image_height'      => 800,
-                'image_size_bytes'  => 120000,
-                'status'            => 'published',
+                'category_id' => $categoryIds[$def['category']],
+                'name' => $def['name'],
+                'star_rating' => $def['star'],
+                'description' => $def['description'],
+                'ocop_subject_id' => $this->demoOcopSubject($def, $creator)->id,
+                'image_path' => 'ocop/demo-'.$slug.'.jpg',
+                'image_width' => 800,
+                'image_height' => 800,
+                'image_size_bytes' => 120000,
+                'status' => 'published',
             ]));
 
             $created++;
@@ -345,20 +346,20 @@ class ProvinceShowcaseDemoSeeder extends Seeder
         return OcopSubject::firstOrCreate(
             ['name' => $def['producer_name'], 'province_code' => $provinceCode],
             [
-                'tax_code'             => 'DEMO' . substr(md5($def['producer_name']), 0, 8),
-                'organization_type'    => str_starts_with($def['producer_name'], 'Hợp tác xã')
+                'tax_code' => 'DEMO'.substr(md5($def['producer_name']), 0, 8),
+                'organization_type' => str_starts_with($def['producer_name'], 'Hợp tác xã')
                     ? OcopSubjectOrganizationType::Cooperative
                     : OcopSubjectOrganizationType::Household,
                 'legal_representative' => 'Người đại diện demo',
-                'address'              => $def['producer_name'],
-                'province_name'        => Province::where('province_code', $provinceCode)->value('name'),
-                'ward_code'            => $def['ward_code'],
-                'ward_name'            => Ward::where('ward_code', $def['ward_code'])->value('name'),
-                'gps_coordinates'      => $provinceCode === self::HUE_CODE ? '16.4637,107.5909' : '9.1769,105.1524',
-                'is_food_business'     => true,
-                'ocop_star'            => $def['star'],
-                'is_active'            => true,
-                'created_by'           => $creator->id,
+                'address' => $def['producer_name'],
+                'province_name' => Province::where('province_code', $provinceCode)->value('name'),
+                'ward_code' => $def['ward_code'],
+                'ward_name' => Ward::where('ward_code', $def['ward_code'])->value('name'),
+                'gps_coordinates' => $provinceCode === self::HUE_CODE ? '16.4637,107.5909' : '9.1769,105.1524',
+                'is_food_business' => true,
+                'ocop_star' => $def['star'],
+                'is_active' => true,
+                'created_by' => $creator->id,
             ],
         );
     }
@@ -387,28 +388,28 @@ class ProvinceShowcaseDemoSeeder extends Seeder
             $startOffset = 15 + ($i * 10);
 
             $event = app(CreateEventAction::class)->handle(EventData::from([
-                'category_id'    => $category->id,
-                'title'          => $def['title'] . ' (Demo)',
-                'short_title'    => $def['title'],
-                'description'    => $def['description'],
-                'start_date'     => now()->addDays($startOffset)->toDateString(),
-                'end_date'       => now()->addDays($startOffset + 1)->toDateString(),
-                'start_time'     => '08:00',
-                'end_time'       => '17:00',
-                'location_type'  => 'physical',
-                'venue_name'     => $def['venue_name'],
-                'venue_address'  => $def['venue_address'],
-                'province_code'  => $this->provinceCode($def['province']),
-                'ward_code'      => $def['ward_code'],
-                'website_url'    => 'https://familiesforlife.test/su-kien/' . Str::slug($def['title']),
-                'price_type'     => 'free',
+                'category_id' => $category->id,
+                'title' => $def['title'].' (Demo)',
+                'short_title' => $def['title'],
+                'description' => $def['description'],
+                'start_date' => now()->addDays($startOffset)->toDateString(),
+                'end_date' => now()->addDays($startOffset + 1)->toDateString(),
+                'start_time' => '08:00',
+                'end_time' => '17:00',
+                'location_type' => 'physical',
+                'venue_name' => $def['venue_name'],
+                'venue_address' => $def['venue_address'],
+                'province_code' => $this->provinceCode($def['province']),
+                'ward_code' => $def['ward_code'],
+                'website_url' => 'https://familiesforlife.test/su-kien/'.Str::slug($def['title']),
+                'price_type' => 'free',
                 // events.poster_path là cột NOT NULL (bắt buộc) — không thể để trống như
                 // banners/OCOP images. Trước đây hardcode 'events/posters/{slug}.jpg' không có
                 // file thật đi kèm → vỡ ảnh 404. Dùng lại 1 trong các poster thật đã có sẵn trên
                 // disk (self::DEMO_POSTERS) thay vì bịa đường dẫn mới.
-                'poster_path'    => self::DEMO_POSTERS[$i % count(self::DEMO_POSTERS)],
-                'poster_alt'     => $def['title'],
-                'is_featured'    => true,
+                'poster_path' => self::DEMO_POSTERS[$i % count(self::DEMO_POSTERS)],
+                'poster_alt' => $def['title'],
+                'is_featured' => true,
             ]));
 
             $event->update(['slug' => $def['slug']]);

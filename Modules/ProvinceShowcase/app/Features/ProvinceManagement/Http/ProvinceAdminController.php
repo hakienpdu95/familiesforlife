@@ -7,38 +7,78 @@ use App\Models\Province;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Modules\ProvinceShowcase\Enums\CampaignActivityStatus;
 use Modules\ProvinceShowcase\Enums\ProvincePlaceType;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\BuildActivityRadarHandler;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\BuildActivityRadarQuery;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\ListActivityCampaignsHandler;
+use Modules\ProvinceShowcase\Features\CampaignActivities\Queries\ListActivityCampaignsQuery;
+use Modules\ProvinceShowcase\Features\CampaignManagement\Queries\ListProvinceCampaignsHandler;
+use Modules\ProvinceShowcase\Features\CampaignManagement\Queries\ListProvinceCampaignsQuery;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Actions\UpdateProvinceAction;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Data\ProvinceData;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\CountFeaturedProvincesHandler;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\CountFeaturedProvincesQuery;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\ListRegionsForFilterHandler;
 use Modules\ProvinceShowcase\Features\ProvinceManagement\Queries\ListRegionsForFilterQuery;
+use Modules\ProvinceShowcase\Models\CampaignActivity;
+use Modules\ProvinceShowcase\Models\ProvinceCampaign;
 
 class ProvinceAdminController extends Controller
 {
-    public function index(ListRegionsForFilterHandler $regionHandler, CountFeaturedProvincesHandler $featuredHandler): View
+    public function index(Request $request, ListRegionsForFilterHandler $regionHandler, CountFeaturedProvincesHandler $featuredHandler, BuildActivityRadarHandler $radarHandler): View
     {
         $this->authorize('viewAny', Province::class);
 
+        $radarCampaign = $request->query('radar_campaign');
+        $campaignId = match (true) {
+            $radarCampaign === 'all' => null,
+            is_numeric($radarCampaign) => (int) $radarCampaign,
+            default => ProvinceCampaign::spotlight()?->id ?? ProvinceCampaign::query()->whereHas('activities')->orderByDesc('year')->value('id'),
+        };
+        $ints = fn (string $key) => collect((array) $request->query($key, []))->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->unique()->values()->all();
+        $strings = fn (string $key, ?array $allowed = null) => collect((array) $request->query($key, []))->filter(fn ($v) => is_string($v) && $v !== '' && mb_strlen($v) <= 60)
+            ->when($allowed, fn ($c) => $c->intersect($allowed))->unique()->values()->all();
+        $radar = $radarHandler->handle(new BuildActivityRadarQuery(
+            campaignId: $campaignId,
+            window: (string) $request->query('radar_window', 'rolling'),
+            from: $request->query('radar_from'),
+            to: $request->query('radar_to'),
+            regionIds: $ints('radar_regions'),
+            provinceIds: $ints('radar_provinces'),
+            statuses: $strings('radar_statuses', array_column(CampaignActivityStatus::cases(), 'value')),
+            tags: $strings('radar_tags'),
+        ));
+        $radarOptions = [
+            'provinces' => Province::query()->orderBy('name')->get(['id', 'name', 'region_id']),
+            'statuses' => CampaignActivityStatus::options(),
+            'tags' => CampaignActivity::query()->whereNotNull('tags')->pluck('tags')->flatten()->filter()->unique()->sort()->values(),
+        ];
+
         $regions = $regionHandler->handle(new ListRegionsForFilterQuery);
         $placeTypes = ProvincePlaceType::options();
         $featuredCount = $featuredHandler->handle(new CountFeaturedProvincesQuery);
         $featuredMax = (int) config('provinceshowcase.featured_max', 5);
+        $spotlight = ProvinceCampaign::spotlight()?->load('province:id,name,short_name');
 
-        return view('provinceshowcase::admin.provinces.index', compact('regions', 'placeTypes', 'featuredCount', 'featuredMax'));
+        return view('provinceshowcase::admin.provinces.index', compact('regions', 'placeTypes', 'featuredCount', 'featuredMax', 'spotlight', 'radar', 'radarOptions'));
     }
 
-    public function edit(Province $province, ListRegionsForFilterHandler $regionHandler, CountFeaturedProvincesHandler $featuredHandler): View
+    public function edit(Province $province, ListRegionsForFilterHandler $regionHandler, CountFeaturedProvincesHandler $featuredHandler, ListProvinceCampaignsHandler $campaignHandler, ListActivityCampaignsHandler $activityCampaignsHandler): View
     {
         $this->authorize('update', $province);
 
+        $province->loadMissing('region:id,name');
+        $campaignList = $campaignHandler->handle(new ListProvinceCampaignsQuery($province->getKey()));
+        $activityCampaigns = $activityCampaignsHandler->handle(new ListActivityCampaignsQuery($province->getKey()));
+        $spotlight = ProvinceCampaign::spotlight();
+
         $regions = $regionHandler->handle(new ListRegionsForFilterQuery);
         $placeTypes = ProvincePlaceType::options();
         $featuredCount = $featuredHandler->handle(new CountFeaturedProvincesQuery);
         $featuredMax = (int) config('provinceshowcase.featured_max', 5);
 
-        return view('provinceshowcase::admin.provinces.edit', compact('province', 'regions', 'placeTypes', 'featuredCount', 'featuredMax'));
+        return view('provinceshowcase::admin.provinces.edit', compact('province', 'regions', 'placeTypes', 'featuredCount', 'featuredMax', 'campaignList', 'spotlight', 'activityCampaigns'));
     }
 
     public function update(Request $request, Province $province, UpdateProvinceAction $action): RedirectResponse
