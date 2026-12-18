@@ -1,0 +1,28 @@
+{
+    "name": "nwidart/tradepool",
+    "description": "",
+    "authors": [
+        {
+            "name": "KienDH",
+            "email": "bonhuyn@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\TradePool\\": "app/",
+            "Modules\\TradePool\\Database\\Factories\\": "database/factories/",
+            "Modules\\TradePool\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\TradePool\\Tests\\": "tests/"
+        }
+    }
+}

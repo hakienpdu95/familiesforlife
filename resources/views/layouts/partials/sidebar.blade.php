@@ -275,6 +275,42 @@
         @endcan
         @endif
 
+        @if(Route::has('backend.trade-pool.suppliers.index'))
+        @canany([\App\Enums\PermissionEnum::TRADE_POOL_MANAGE->value, \App\Enums\PermissionEnum::TRADE_POOL_REPORTS->value])
+        <details {{ request()->routeIs('backend.trade-pool.*') ? 'open' : '' }}>
+            <summary class="nav-summary {{ request()->routeIs('backend.trade-pool.*') ? 'active' : '' }}">
+                <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7h13l5 5v5h-2M3 7v10h2m0 0a2 2 0 104 0m-4 0a2 2 0 114 0m0 0h6m0 0a2 2 0 104 0m-4 0a2 2 0 114 0M16 7v5h5"/></svg>
+                <span class="nav-label">{{ __('Trade-Pool B2B') }}</span>
+                <svg class="nav-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m9 18 6-6-6-6"/></svg>
+            </summary>
+            <div class="sub-menu">
+                @can(\App\Enums\PermissionEnum::TRADE_POOL_MANAGE->value)
+                <a href="{{ route('backend.trade-pool.alerts.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.alerts.*') ? 'active' : '' }}">{{ __('Cảnh báo') }}</a>
+                <a href="{{ route('backend.trade-pool.suppliers.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.suppliers.*', 'backend.trade-pool.products.*') ? 'active' : '' }}">{{ __('Nhà cung cấp') }}</a>
+                <a href="{{ route('backend.trade-pool.headroom.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.headroom.*') ? 'active' : '' }}">{{ __('Bản đồ dư địa') }}</a>
+                <a href="{{ route('backend.trade-pool.buyers.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.buyers.*') ? 'active' : '' }}">{{ __('Bên mua') }}</a>
+                @can(\App\Enums\PermissionEnum::TRADE_POOL_VIEW_PRICES->value)
+                <a href="{{ route('backend.trade-pool.quotes.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.quotes.*') ? 'active' : '' }}">{{ __('Báo giá') }}</a>
+                <a href="{{ route('backend.trade-pool.deals.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.deals.*', 'backend.trade-pool.deal-items.*') ? 'active' : '' }}">{{ __('Thương vụ') }}</a>
+                <a href="{{ route('backend.trade-pool.followups.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.followups.*') ? 'active' : '' }}">{{ __('Theo dõi 30/90') }}</a>
+                @endcan
+                @endcan
+                @can(\App\Enums\PermissionEnum::TRADE_POOL_REPORTS->value)
+                <a href="{{ route('backend.trade-pool.reports.index') }}"
+                   class="sub-link {{ request()->routeIs('backend.trade-pool.reports.*') ? 'active' : '' }}">{{ __('Báo cáo') }}</a>
+                @endcan
+            </div>
+        </details>
+        @endcanany
+        @endif
+
         @can(\App\Enums\PermissionEnum::PRODUCT_VIEW->value)
         <details {{ request()->routeIs('backend.products.*') ? 'open' : '' }}>
             <summary class="nav-summary {{ request()->routeIs('backend.products.*') ? 'active' : '' }}">

@@ -52,4 +52,10 @@ return [
         'employee_onboarded' => 'Nhân viên mới được onboard',
     ],
 
+    'Trade-Pool B2B' => [
+        'trade_pool_alerts' => 'Bản tin cảnh báo hằng ngày (hụt nguồn, chứng nhận, theo dõi quá hạn)',
+        'trade_pool_milestone_disputed' => 'Bên mua/cơ sở báo sai lệch một mốc giao dịch',
+        'trade_pool_followup_blocker' => 'Bên mua/cơ sở trả lời chưa tái đặt hàng (30/90 ngày)',
+    ],
+
 ];

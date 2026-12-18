@@ -143,6 +143,27 @@ return [
             'disk'         => 'local',
             'conversions'  => [],
         ],
+        'trade_recognition_certificates' => [
+            'max_size_kb'  => 20480,
+            'allowed_mime' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+            'is_public'    => false,
+            'disk'         => 'local',
+            'conversions'  => [],
+        ],
+        'trade_deal_evidence' => [
+            'max_size_kb'  => 20480,
+            'allowed_mime' => ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+            'is_public'    => false,
+            'disk'         => 'local',
+            'conversions'  => [],
+        ],
+        'trade_deal_batch_photos' => [
+            'max_size_kb'  => 10240,
+            'allowed_mime' => ['image/jpeg', 'image/png', 'image/webp'],
+            'is_public'    => false,
+            'disk'         => 'local',
+            'conversions'  => [],
+        ],
         // spec/Media_Library_Technical_Specification.md §7.5 — collection riêng cho Banner,
         // KHÔNG dùng chung `cover`: `.banner-slot__img { width:100%; height:auto }` không ép
         // aspect ratio cố định, trong khi `cover.thumb` crop cứng 150×150 vuông sẽ làm méo/cắt

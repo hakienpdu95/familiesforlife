@@ -123,6 +123,9 @@ const MODULE_ENTRIES = [
   'Modules/Ocop/resources/assets/js/ocop.js',
   'Modules/OcopSubject/resources/assets/sass/ocop-subject.scss',
   'Modules/OcopSubject/resources/assets/js/ocop-subject.js',
+  // TradePool
+  'Modules/TradePool/resources/assets/sass/trade-pool.scss',
+  'Modules/TradePool/resources/assets/js/trade-pool.js',
   // ProvinceShowcase
   'Modules/ProvinceShowcase/resources/assets/js/province-showcase.js',
   'Modules/ProvinceShowcase/resources/assets/sass/province-showcase.scss',

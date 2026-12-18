@@ -60,6 +60,14 @@ enum PermissionEnum: string
 
     case OCOP_SUBJECT_MANAGE = 'ocop_subject.manage';
 
+    case TRADE_POOL_MANAGE = 'trade-pool.manage';
+
+    case TRADE_POOL_VERIFY_BUYERS = 'trade-pool.verify-buyers';
+
+    case TRADE_POOL_VIEW_PRICES = 'trade-pool.view-prices';
+
+    case TRADE_POOL_REPORTS = 'trade-pool.reports';
+
     case PROVINCE_MANAGE = 'province.manage';
 
     // ══ HERITAGE (Di tích/di sản có cấu trúc — loại hình, xếp hạng, toạ độ; trục liên kết

@@ -1,0 +1,11 @@
+{
+    "name": "TradePool",
+    "alias": "tradepool",
+    "description": "Bản đồ Dư địa & Sổ Gom nhóm Tiêu thụ B2B cho cơ sở OCOP/CNNT (spec/TradePool_Specification.md).",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\TradePool\\Providers\\TradePoolServiceProvider"
+    ],
+    "files": []
+}
